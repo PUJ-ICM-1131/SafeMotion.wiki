@@ -41,4 +41,3 @@ Safe Motion convierte la seguridad en el centro del producto:
 
 Esta wiki reúne la documentación presentada para la entrega de la semana 8 del curso de Computación Móvil: propuesta actualizada, modelo funcional, casos de uso, modelo del dominio, diseño de navegación y anexos de la sustentación.
 
-
