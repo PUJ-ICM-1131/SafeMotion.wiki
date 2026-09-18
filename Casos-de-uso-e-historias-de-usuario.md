@@ -38,3 +38,22 @@ Representa la detección automática ejecutada por el teléfono. Analiza aceler�
 | HU-10 | Como corredor, quiero reportar una zona de riesgo con fotografía para ayudar a la comunidad. |
 | HU-11 | Como corredor, quiero consultar mi historial para revisar las sesiones realizadas. |
 
+## Trazabilidad: historias de usuario → pantallas
+
+Cada historia se cubre con una o más pantallas del prototipo y de la app. Los nombres de pantalla corresponden a la tabla de [Diseño de interfaz y navegación](Diseno-de-interfaz-y-navegacion); el detalle técnico está en [Implementación de UI](Implementacion-de-UI).
+
+En esta entrega la autenticación, el backend, el GPS y los sensores se simulan con datos mock, por lo que los criterios se describen desde lo que el usuario ve y hace en la interfaz.
+
+| ID | Historia | Pantalla(s) | Criterios de aceptación |
+| --- | --- | --- | --- |
+| HU-01 | Autenticarse | Autenticación | • Permite ingresar y registrarse.<br>• Muestra un mensaje de error si hay campos vacíos o credenciales incorrectas.<br>• Ofrece la opción de recuperar el acceso.<br>• Un ingreso exitoso lleva a Inicio. |
+| HU-02 | Invitar contactos de confianza | Guardianes | • Muestra una lista de contactos para elegir.<br>• Al invitar, el contacto aparece con estado *pendiente*.<br>• Cada invitación muestra su estado (pendiente, aceptada o rechazada). |
+| HU-03 | Aceptar o rechazar una invitación (guardián) | Invitaciones recibidas | • Muestra quién envía la invitación.<br>• Ofrece las acciones Aceptar y Rechazar.<br>• Tras responder, la invitación cambia de estado y sale de la lista de pendientes. |
+| HU-04 | Iniciar un recorrido | Preparar recorrido → Recorrido activo | • Permite elegir el tipo de actividad (correr o ciclismo).<br>• Exige seleccionar al menos un guardián.<br>• Al iniciar, muestra tiempo, distancia y estado del GPS, de los sensores y de los guardianes conectados.<br>• Pide confirmación explícita antes de finalizar el recorrido. |
+| HU-05 | Ver la ubicación en tiempo real (guardián) | Monitoreo del guardián | • Muestra la ubicación del corredor, el trazado y el estado de la sesión.<br>• Indica cuándo la sesión ha finalizado. |
+| HU-06 | Detectar caída o inactividad (sistema) | Recorrido activo → Alerta de incidente | • Cuando se detecta un incidente, la app abre automáticamente la Alerta de incidente sin que el usuario haga nada.<br>• En esta entrega la detección se dispara de forma simulada. |
+| HU-07 | Cancelar una alerta dentro de 30 segundos | Alerta de incidente | • Muestra una cuenta regresiva visible de 30 segundos.<br>• El botón de cancelar es grande e inequívoco.<br>• Si se cancela, vuelve a Recorrido activo y no se envía alerta.<br>• Si la cuenta llega a cero, se envía la alerta y se muestra la confirmación. |
+| HU-08 | Recibir una alerta con la ubicación del incidente (guardián) | Alerta recibida | • Muestra el tipo de incidente, la hora y la última ubicación.<br>• Da acceso al mapa desde la alerta. |
+| HU-09 | Consultar zonas de riesgo antes de salir | Mapa de riesgos (también desde Preparar recorrido) | • Muestra los puntos reportados en el mapa.<br>• Al seleccionar un punto, muestra su categoría, descripción y evidencia fotográfica. |
+| HU-10 | Reportar una zona de riesgo con fotografía | Reportar riesgo | • Pide categoría (mala iluminación, inseguridad, vía en mal estado o tráfico pesado), descripción y ubicación.<br>• La fotografía es obligatoria: sin foto no se puede enviar.<br>• Al enviar, confirma con un mensaje y vuelve a la pantalla anterior. |
+| HU-11 | Consultar el historial de recorridos | Historial | • Lista los recorridos finalizados con su información básica (fecha, duración y distancia).<br>• Se puede desplazar la lista cuando hay muchos recorridos. |
