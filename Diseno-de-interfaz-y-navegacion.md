@@ -2,6 +2,8 @@
 
 La experiencia está diseñada para requerir pocas acciones antes y durante la actividad física. La información prioritaria debe ser visible de inmediato y las acciones de emergencia deben ser inequívocas.
 
+[Ver los prototipos de las pantallas (PDF)](assets/safe-motion-pantallas.pdf). Fueron preparados con Claude Design y sirven como referencia visual para la implementación.
+
 ## Flujo principal
 
 `Autenticación` → `Inicio` → `Guardianes` → `Preparar recorrido` → `Recorrido activo` → `Finalizar recorrido`

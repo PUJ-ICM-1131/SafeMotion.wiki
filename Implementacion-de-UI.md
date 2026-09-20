@@ -1,13 +1,12 @@
 # Implementación de UI
 
-Esta página documenta cómo está construida la interfaz de Safe Motion en Android Studio para la Entrega 1 (Diseño). Los textos entre corchetes `[completar]` se llenan cuando el código y los prototipos estén listos.
+Esta página reúne las decisiones para construir la interfaz de Safe Motion en Android Studio para la Entrega 1 (Diseño). Los apartados pendientes se completarán conforme avance el código.
 
 ## Alcance de esta entrega
 
 - Interfaz completa en Jetpack Compose con navegación básica que cubre todos los casos de uso (ver [Casos de uso e historias de usuario](Casos-de-uso-e-historias-de-usuario)).
 - Autenticación y servicios de backend simulados con datos mock.
-- Prototipos de las pantallas en Figma: `[completar enlace]`. Las capturas están en [Diseño de interfaz y navegación](Diseno-de-interfaz-y-navegacion).
-- Video del demo: `[completar enlace]`.
+- [Prototipos de las pantallas en PDF](assets/safe-motion-pantallas.pdf), preparados con Claude Design. El flujo está descrito en [Diseño de interfaz y navegación](Diseno-de-interfaz-y-navegacion).
 
 ## Arquitectura
 
