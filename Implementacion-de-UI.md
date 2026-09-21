@@ -109,85 +109,59 @@ Versiones utilizadas `[confirmar con el build.gradle.kts del proyecto]`:
 
 ## Capturas de la aplicación
 
+Capturas tomadas en el emulador (Pixel 9), tema claro, agrupadas por flujo.
+
+### Mapa y reporte de riesgos
+
+<table>
+<tr>
+<td><img src="assets/mapa-riesgos.png" width="200"/><br><sub>Marcadores por categoría y leyenda con el conteo de cada una.</sub></td>
+<td><img src="assets/mapa-detalle-zona.png" width="200"/><br><sub>Panel de detalle al tocar un marcador, con la evidencia y el botón para confirmar.</sub></td>
+<td><img src="assets/reporte-vacio.png" width="200"/><br><sub>El botón Enviar reporte está deshabilitado hasta completar el formulario.</sub></td>
+</tr>
+<tr>
+<td><img src="assets/reporte-error-foto.png" width="200"/><br><sub>Categoría, descripción y ubicación completas, pero sin foto: aparece el aviso de error.</sub></td>
+<td><img src="assets/reporte-completo.png" width="200"/><br><sub>Con la foto agregada, el botón se habilita.</sub></td>
+<td><img src="assets/reporte-enviado.png" width="200"/><br><sub>Mensaje de confirmación tras enviar el reporte.</sub></td>
+</tr>
+</table>
+
 ### Guardianes e invitaciones
 
-![Lista de guardianes](assets/guardianes-lista.png)
-
-*Guardianes con sus estados: aceptada, pendiente y rechazada.*
-
-![Seleccionar contactos para invitar](assets/guardianes-seleccionar-contactos.png)
-
-*Selección de contactos con buscador, desde el botón Invitar.*
-
-![Invitaciones recibidas pendientes](assets/invitaciones-pendientes.png)
-
-*Invitaciones recibidas con las acciones Aceptar y Rechazar.*
-
-![Confirmación tras responder una invitación](assets/invitaciones-confirmacion.png)
-
-*Mensaje de confirmación después de aceptar o rechazar.*
-
-![Sin invitaciones pendientes](assets/invitaciones-vacio.png)
-
-*Estado vacío cuando no hay invitaciones por responder.*
+<table>
+<tr>
+<td><img src="assets/guardianes-lista.png" width="200"/><br><sub>Guardianes con sus estados: aceptada, pendiente y rechazada.</sub></td>
+<td><img src="assets/guardianes-seleccionar-contactos.png" width="200"/><br><sub>Selección de contactos con buscador, desde el botón Invitar.</sub></td>
+<td><img src="assets/invitaciones-pendientes.png" width="200"/><br><sub>Invitaciones recibidas con las acciones Aceptar y Rechazar.</sub></td>
+</tr>
+<tr>
+<td><img src="assets/invitaciones-confirmacion.png" width="200"/><br><sub>Mensaje de confirmación después de aceptar o rechazar.</sub></td>
+<td><img src="assets/invitaciones-vacio.png" width="200"/><br><sub>Estado vacío cuando no hay invitaciones por responder.</sub></td>
+<td></td>
+</tr>
+</table>
 
 ### Preparar y realizar el recorrido
 
-![Preparar recorrido](assets/preparar-recorrido.png)
+<table>
+<tr>
+<td><img src="assets/preparar-recorrido.png" width="200"/><br><sub>Selección de tipo de actividad y guardianes de la salida. El GPS y los sensores se simulan en esta entrega.</sub></td>
+<td><img src="assets/preparar-recorrido-error.png" width="200"/><br><sub>El recorrido no inicia si no se elige al menos un guardián.</sub></td>
+<td><img src="assets/recorrido-activo.png" width="200"/><br><sub>Tiempo y distancia del recorrido en curso.</sub></td>
+</tr>
+<tr>
+<td><img src="assets/alerta-cuenta-regresiva.png" width="200"/><br><sub>Ventana de 30 segundos para cancelar una alerta de caída.</sub></td>
+<td><img src="assets/alerta-enviada.png" width="200"/><br><sub>Confirmación de que la alerta llegó a los guardianes.</sub></td>
+<td><img src="assets/finalizar-recorrido-confirmacion.png" width="200"/><br><sub>Diálogo de confirmación antes de finalizar la sesión.</sub></td>
+</tr>
+<tr>
+<td><img src="assets/recorrido-resumen.png" width="200"/><br><sub>Resumen final al terminar el recorrido.</sub></td>
+<td></td>
+<td></td>
+</tr>
+</table>
 
-*Selección de tipo de actividad (Correr o Ciclismo) y de los guardianes disponibles para la salida. El GPS y los sensores se simulan en esta entrega.*
-
-![Error sin guardián seleccionado](assets/preparar-recorrido-error.png)
-
-*El recorrido no inicia si no se elige al menos un guardián.*
-
-![Recorrido activo](assets/recorrido-activo.png)
-
-*Tiempo y distancia del recorrido en curso.*
-
-![Cuenta regresiva de la alerta](assets/alerta-cuenta-regresiva.png)
-
-*Ventana de 30 segundos para cancelar una alerta de caída.*
-
-![Alerta enviada a los guardianes](assets/alerta-enviada.png)
-
-*Confirmación de que la alerta llegó a los guardianes.*
-
-![Confirmación para terminar el recorrido](assets/finalizar-recorrido-confirmacion.png)
-
-*Diálogo de confirmación antes de finalizar la sesión.*
-
-![Resumen del recorrido](assets/recorrido-resumen.png)
-
-*Resumen final al terminar el recorrido.*
-
-### Mapa de riesgos
-
-![Mapa de riesgos con leyenda](assets/mapa-riesgos.png)
-
-*Marcadores por categoría y leyenda con el conteo de cada una.*
-
-![Detalle de una zona de riesgo](assets/mapa-detalle-zona.png)
-
-*Panel de detalle al tocar un marcador, con la evidencia y el botón para confirmar.*
-
-### Reportar riesgo
-
-![Formulario de reporte vacío](assets/reporte-vacio.png)
-
-*El botón Enviar reporte está deshabilitado hasta completar el formulario.*
-
-![Error por falta de foto](assets/reporte-error-foto.png)
-
-*Categoría, descripción y ubicación completas, pero sin foto: aparece el aviso de error.*
-
-![Formulario de reporte completo](assets/reporte-completo.png)
-
-*Con la foto agregada, el botón se habilita.*
-
-![Confirmación de reporte enviado](assets/reporte-enviado.png)
-
-*Mensaje de confirmación tras enviar el reporte.*
+*Faltan las capturas de Monitoreo del guardián, Alerta recibida e Historial (Samuel).*
 
 
 ## Distribución del trabajo
