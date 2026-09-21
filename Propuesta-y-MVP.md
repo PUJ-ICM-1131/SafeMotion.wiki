@@ -75,3 +75,11 @@ El criterio principal de éxito es que una alerta confirmada llegue con una ubic
 
 [Descargar la propuesta formal en PDF](assets/Propuesta-Proyecto-Movil.pdf)
 
+
+## Qué cambió respecto a la propuesta inicial
+
+El alcance del proyecto no cambió: sigue siendo la app de acompañamiento y seguridad para corredores y ciclistas solitarios descrita en la primera propuesta. Lo que se precisó al construir el diseño y la interfaz:
+
+- Se agregaron pantallas de apoyo que no estaban detalladas en el documento original pero cubren los mismos casos de uso: selección de contactos para invitar guardianes, invitaciones recibidas y el resumen final de un recorrido.
+- El mapa de riesgos se muestra con una imagen simulada (sin un servicio de mapas real) y la evidencia fotográfica de los reportes se simula con un recuadro, sin usar la cámara del dispositivo.
+- La autenticación y los datos de guardianes, recorridos y zonas de riesgo usan repositorios mock, también según lo permitido para esta entrega.

@@ -50,15 +50,16 @@ Los nombres de composables y ViewModel deben coincidir con el código: `[ajustar
 | --- | --- | --- | --- |
 | HU-01 | Autenticación | `AuthScreen` | `AuthViewModel` |
 | HU-02 | Guardianes | `GuardiansScreen` | `GuardiansViewModel` |
+| HU-02 | Invitar guardianes | `SelectContactsScreen` | `GuardiansViewModel` |
 | HU-03 | Invitaciones recibidas | `InvitationsScreen` | `InvitationsViewModel` |
-| HU-04 | Preparar recorrido | `PrepareRunScreen` | `PrepareRunViewModel` |
-| HU-04, HU-06 | Recorrido activo | `ActiveRunScreen` | `ActiveRunViewModel` |
-| HU-05 | Monitoreo del guardián | `GuardianMonitorScreen` | `GuardianMonitorViewModel` |
-| HU-06, HU-07 | Alerta de incidente | `IncidentAlertScreen` | `IncidentAlertViewModel` |
-| HU-08 | Alerta recibida | `ReceivedAlertScreen` | `ReceivedAlertViewModel` |
+| HU-04 | Preparar recorrido | `PrepareRunScreen` | `RunViewModel` |
+| HU-04, HU-06, HU-07 | Recorrido activo | `ActiveRunScreen` | `RunViewModel` |
+| HU-06, HU-07 | Alerta de incidente | `IncidentAlertScreen` | `RunViewModel` |
+| HU-05 | Monitoreo del guardián | *pendiente (Samuel)* | *pendiente* |
+| HU-08 | Alerta recibida | *pendiente (Samuel)* | *pendiente* |
 | HU-09 | Mapa de riesgos | `RiskMapScreen` | `RiskMapViewModel` |
 | HU-10 | Reportar riesgo | `ReportRiskScreen` | `ReportRiskViewModel` |
-| HU-11 | Historial | `HistoryScreen` | `HistoryViewModel` |
+| HU-11 | Historial | *pendiente (Samuel)* | *pendiente* |
 | Todas | Inicio | `HomeScreen` | `HomeViewModel` |
 
 ## Flujo de navegación
@@ -75,8 +76,8 @@ Flujo principal: Autenticación → Inicio → Guardianes → Preparar recorrido
 | Ubicación en vivo del corredor | GPS y Firestore | Coordenadas y trazado simulados |
 | Detección de caídas | Acelerómetro y giroscopio | Disparo simulado del flujo de alerta |
 | Notificaciones a guardianes | Notificaciones push (FCM) | Pantalla de alerta recibida con datos de prueba |
-| Mapa de riesgos | Servicio de mapas | `[definir: representación estática o mapa]` |
-| Evidencia fotográfica | Cámara y almacenamiento en la nube | `[definir]` |
+| Mapa de riesgos | Servicio de mapas | Imagen vectorial (`map_background`), con variante para tema oscuro. Sin GPS ni mapa real. |
+| Evidencia fotográfica | Cámara y almacenamiento en la nube | Recuadro simulado (`EvidencePlaceholder`); "Tomar foto" y "Galería" solo marcan que hay una foto, no hay cámara real. |
 | Contactos | Agenda del teléfono | Lista de contactos de prueba |
 
 ## Permisos previstos
@@ -100,14 +101,11 @@ Versiones utilizadas `[confirmar con el build.gradle.kts del proyecto]`:
 
 | Componente | Versión |
 | --- | --- |
-| Android Gradle Plugin | 9.3.2 – 9.4.0 |
-| Kotlin | 2.4.10 |
-| Gradle | 9.5 |
-| compileSdk / targetSdk | 37 |
-| minSdk | 24 |
-| Compose BOM | 2026.02.01 |
-| Navigation 3 | 1.1.6 |
-| Coil | 3.5.0 |
+| Android Gradle Plugin | 9.1.1 |
+| Kotlin | 2.4.0 |
+| Gradle | 9.3.1 |
+| Compose BOM | 2026.08.00 |
+| Navigation 3 | 1.0.1 |
 
 ## Capturas de la aplicación
 
