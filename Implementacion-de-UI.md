@@ -166,9 +166,9 @@ Capturas tomadas en el emulador (Pixel 9), tema claro, agrupadas por flujo.
 
 ## Distribución del trabajo
 
-| Integrante | Responsabilidad |
-| --- | --- |
-| Juan Diego Ariza | `[completar]` |
-| Diego Alejandro Mendoza | `[completar]` |
-| Samuel Giraldo | `[completar]` |
-| Sebastián Peralta | `[completar]` |
+| Integrante              | Responsabilidad |
+| ------------------------ | ---------------- |
+| Sebastián Peralta        | Preparar, iniciar y finalizar recorrido (HU-04); incidente simulado y cancelación con cuenta regresiva de 30 segundos (HU-06 y HU-07). |
+| Samuel Giraldo           | Monitoreo del guardián (HU-05), alerta recibida (HU-08) e historial (HU-11). Integración de la navegación de todos los módulos. |
+| Juan Diego Ariza         | Guardianes e invitaciones: enviar, aceptar y rechazar (HU-02 y HU-03). |
+| Diego Alejandro Mendoza  | Mapa y reporte de riesgos (HU-09 y HU-10), incluida la validación de fotografía obligatoria con datos simulados. |
