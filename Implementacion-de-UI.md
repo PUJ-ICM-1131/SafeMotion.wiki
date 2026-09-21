@@ -139,7 +139,6 @@ Capturas tomadas en el emulador (Pixel 9), tema claro. Corresponden a `RiskMapSc
 
 *Mensaje de confirmación tras enviar el reporte.*
 
-*Faltan las capturas de Autenticación, Inicio, Guardianes, Recorrido e Historial, a medida que el resto del equipo confirme sus pantallas finales.*
 
 ## Distribución del trabajo
 
