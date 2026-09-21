@@ -131,7 +131,35 @@ Versiones utilizadas `[confirmar con el build.gradle.kts del proyecto]`:
 
 *Estado vacío cuando no hay invitaciones por responder.*
 
-Capturas tomadas en el emulador (Pixel 9), tema claro. Corresponden a `RiskMapScreen` y `ReportRiskScreen` (HU-09 y HU-10).
+### Preparar y realizar el recorrido
+
+![Preparar recorrido](assets/preparar-recorrido.png)
+
+*Selección de tipo de actividad (Correr o Ciclismo) y de los guardianes disponibles para la salida. El GPS y los sensores se simulan en esta entrega.*
+
+![Error sin guardián seleccionado](assets/preparar-recorrido-error.png)
+
+*El recorrido no inicia si no se elige al menos un guardián.*
+
+![Recorrido activo](assets/recorrido-activo.png)
+
+*Tiempo y distancia del recorrido en curso.*
+
+![Cuenta regresiva de la alerta](assets/alerta-cuenta-regresiva.png)
+
+*Ventana de 30 segundos para cancelar una alerta de caída.*
+
+![Alerta enviada a los guardianes](assets/alerta-enviada.png)
+
+*Confirmación de que la alerta llegó a los guardianes.*
+
+![Confirmación para terminar el recorrido](assets/finalizar-recorrido-confirmacion.png)
+
+*Diálogo de confirmación antes de finalizar la sesión.*
+
+![Resumen del recorrido](assets/recorrido-resumen.png)
+
+*Resumen final al terminar el recorrido.*
 
 ### Mapa de riesgos
 
