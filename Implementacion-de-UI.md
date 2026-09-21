@@ -109,6 +109,28 @@ Versiones utilizadas `[confirmar con el build.gradle.kts del proyecto]`:
 
 ## Capturas de la aplicación
 
+### Guardianes e invitaciones
+
+![Lista de guardianes](assets/guardianes-lista.png)
+
+*Guardianes con sus estados: aceptada, pendiente y rechazada.*
+
+![Seleccionar contactos para invitar](assets/guardianes-seleccionar-contactos.png)
+
+*Selección de contactos con buscador, desde el botón Invitar.*
+
+![Invitaciones recibidas pendientes](assets/invitaciones-pendientes.png)
+
+*Invitaciones recibidas con las acciones Aceptar y Rechazar.*
+
+![Confirmación tras responder una invitación](assets/invitaciones-confirmacion.png)
+
+*Mensaje de confirmación después de aceptar o rechazar.*
+
+![Sin invitaciones pendientes](assets/invitaciones-vacio.png)
+
+*Estado vacío cuando no hay invitaciones por responder.*
+
 Capturas tomadas en el emulador (Pixel 9), tema claro. Corresponden a `RiskMapScreen` y `ReportRiskScreen` (HU-09 y HU-10).
 
 ### Mapa de riesgos
