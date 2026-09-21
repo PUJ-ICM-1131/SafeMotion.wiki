@@ -109,7 +109,37 @@ Versiones utilizadas `[confirmar con el build.gradle.kts del proyecto]`:
 
 ## Capturas de la aplicación
 
-`[completar: una captura por pantalla implementada]`
+Capturas tomadas en el emulador (Pixel 9), tema claro. Corresponden a `RiskMapScreen` y `ReportRiskScreen` (HU-09 y HU-10).
+
+### Mapa de riesgos
+
+![Mapa de riesgos con leyenda](assets/mapa-riesgos.png)
+
+*Marcadores por categoría y leyenda con el conteo de cada una.*
+
+![Detalle de una zona de riesgo](assets/mapa-detalle-zona.png)
+
+*Panel de detalle al tocar un marcador, con la evidencia y el botón para confirmar.*
+
+### Reportar riesgo
+
+![Formulario de reporte vacío](assets/reporte-vacio.png)
+
+*El botón Enviar reporte está deshabilitado hasta completar el formulario.*
+
+![Error por falta de foto](assets/reporte-error-foto.png)
+
+*Categoría, descripción y ubicación completas, pero sin foto: aparece el aviso de error.*
+
+![Formulario de reporte completo](assets/reporte-completo.png)
+
+*Con la foto agregada, el botón se habilita.*
+
+![Confirmación de reporte enviado](assets/reporte-enviado.png)
+
+*Mensaje de confirmación tras enviar el reporte.*
+
+*Faltan las capturas de Autenticación, Inicio, Guardianes, Recorrido e Historial, a medida que el resto del equipo confirme sus pantallas finales.*
 
 ## Distribución del trabajo
 

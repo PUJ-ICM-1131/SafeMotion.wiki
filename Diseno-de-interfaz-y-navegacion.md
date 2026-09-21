@@ -58,4 +58,3 @@ Referencias de diseño:
 
 - [Material Design 3 para Android](https://m3.material.io/components?platform=android)
 - [Guía de apariencia y estilo de Android](https://developer.android.com/guide/topics/ui/look-and-feel?hl=es-419)
-
