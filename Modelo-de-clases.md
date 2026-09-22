@@ -1,6 +1,6 @@
 # Modelo de clases
 
-![Diagrama de clases del dominio](assets/diagrama-clases.jpeg)
+![Diagrama de clases del dominio](assets/diagrama-clases.png)
 
 El modelo representa las entidades del problema independientemente de la tecnología utilizada para implementar la aplicación.
 
