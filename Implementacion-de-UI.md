@@ -55,16 +55,16 @@ Los nombres de composables y ViewModel deben coincidir con el código: `[ajustar
 | HU-04 | Preparar recorrido | `PrepareRunScreen` | `RunViewModel` |
 | HU-04, HU-06, HU-07 | Recorrido activo | `ActiveRunScreen` | `RunViewModel` |
 | HU-06, HU-07 | Alerta de incidente | `IncidentAlertScreen` | `RunViewModel` |
-| HU-05 | Monitoreo del guardián | *pendiente (Samuel)* | *pendiente* |
-| HU-08 | Alerta recibida | *pendiente (Samuel)* | *pendiente* |
+| HU-05 | Monitoreo del guardián | `MonitoringScreen` | `MonitoringViewModel` |
+| HU-08 | Alerta recibida | `ReceivedAlertScreen` | `ReceivedAlertViewModel` |
 | HU-09 | Mapa de riesgos | `RiskMapScreen` | `RiskMapViewModel` |
 | HU-10 | Reportar riesgo | `ReportRiskScreen` | `ReportRiskViewModel` |
-| HU-11 | Historial | *pendiente (Samuel)* | *pendiente* |
+| HU-11 | Historial | `HistoryScreen` | `HistoryViewModel` |
 | Todas | Inicio | `HomeScreen` | `HomeViewModel` |
 
 ## Flujo de navegación
 
-`[completar con el diagrama de navegación]`
+La navegación se organiza con una barra inferior (Inicio, Guardianes, Riesgos, Historial). Desde Inicio también se accede a Invitaciones recibidas, Sesión que acompaño (monitoreo del guardián) y Alerta recibida.
 
 Flujo principal: Autenticación → Inicio → Guardianes → Preparar recorrido → Recorrido activo → Finalizar recorrido. Desde Inicio también se accede al mapa de riesgos, al reporte de riesgo, al historial y a las invitaciones recibidas.
 
@@ -161,7 +161,15 @@ Capturas tomadas en el emulador (Pixel 9), tema claro, agrupadas por flujo.
 </tr>
 </table>
 
-*Faltan las capturas de Monitoreo del guardián, Alerta recibida e Historial (Samuel).*
+### Monitoreo, alerta recibida e historial
+
+<table>
+<tr>
+<td><img src="assets/monitoreo-guardian.png" width="200"/><br><sub>Ubicación y estado de la sesión que se acompaña como guardián.</sub></td>
+<td><img src="assets/alerta-recibida.png" width="200"/><br><sub>Detalle de la alerta recibida: tipo de incidente, hora y última ubicación.</sub></td>
+<td><img src="assets/historial-lista.png" width="200"/><br><sub>Historial de recorridos finalizados.</sub></td>
+</tr>
+</table>
 
 
 ## Distribución del trabajo
