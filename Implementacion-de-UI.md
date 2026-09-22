@@ -176,7 +176,6 @@ Capturas tomadas en el emulador (Pixel 9), tema claro, agrupadas por flujo.
 </tr>
 </table>
 
-<<<<<<< HEAD
 ### Monitoreo, alerta recibida e historial
 
 <table>
@@ -186,9 +185,6 @@ Capturas tomadas en el emulador (Pixel 9), tema claro, agrupadas por flujo.
 <td><img src="assets/historial-lista.png" width="200"/><br><sub>Historial de recorridos finalizados.</sub></td>
 </tr>
 </table>
-=======
-Las pantallas de Monitoreo del guardián, Alerta recibida e Historial ya están implementadas. Sus capturas deben tomarse en el emulador después de compilar la rama de Samuel; el entorno automatizado usado para preparar este cambio no incluye Android SDK ni emulador.
->>>>>>> e834b20d1a9103ef5e848dbcbd6c420188c85ec4
 
 
 ## Distribución del trabajo
