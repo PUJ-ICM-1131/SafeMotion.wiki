@@ -15,6 +15,8 @@ Desde el inicio también se accede a:
 - Historial de recorridos.
 - Invitaciones recibidas cuando el usuario actúa como guardián.
 
+La implementación agrega una barra inferior para `Inicio`, `Guardianes`, `Riesgos` e `Historial`. En Inicio hay accesos directos a los demás flujos para que la demostración completa no dependa de notificaciones o sensores reales.
+
 ## Pantallas y funciones
 
 | Pantalla | Funciones principales |
@@ -30,6 +32,8 @@ Desde el inicio también se accede a:
 | Mapa de riesgos | Consultar puntos reportados y su evidencia. |
 | Reportar riesgo | Registrar categoría, descripción, ubicación y fotografía. |
 | Historial | Consultar recorridos finalizados y su información básica. |
+
+La pantalla Alerta recibida enlaza con Monitoreo del guardián usando el identificador de la sesión. El Historial combina recorridos de demostración con los que el usuario finaliza mientras la aplicación permanece abierta.
 
 ## Componentes de interfaz
 

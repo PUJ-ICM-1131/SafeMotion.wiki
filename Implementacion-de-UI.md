@@ -1,6 +1,6 @@
 # Implementación de UI
 
-Esta página reúne las decisiones para construir la interfaz de Safe Motion en Android Studio para la Entrega 1 (Diseño). Los apartados pendientes se completarán conforme avance el código.
+Esta página reúne las decisiones y el estado real de la interfaz de Safe Motion en Android Studio para la Entrega 1 (Diseño).
 
 ## Alcance de esta entrega
 
@@ -44,7 +44,7 @@ Esta página reúne las decisiones para construir la interfaz de Safe Motion en 
 
 ## Pantallas por caso de uso
 
-Los nombres de composables y ViewModel deben coincidir con el código: `[ajustar al código real]`.
+Los nombres de composables y ViewModel coinciden con el código publicado.
 
 | Historia | Pantalla | Composable | ViewModel |
 | --- | --- | --- | --- |
@@ -66,7 +66,20 @@ Los nombres de composables y ViewModel deben coincidir con el código: `[ajustar
 
 La navegación se organiza con una barra inferior (Inicio, Guardianes, Riesgos, Historial). Desde Inicio también se accede a Invitaciones recibidas, Sesión que acompaño (monitoreo del guardián) y Alerta recibida.
 
-Flujo principal: Autenticación → Inicio → Guardianes → Preparar recorrido → Recorrido activo → Finalizar recorrido. Desde Inicio también se accede al mapa de riesgos, al reporte de riesgo, al historial y a las invitaciones recibidas.
+```mermaid
+flowchart TD
+    A[Autenticación] --> I[Inicio]
+    I --> G[Guardianes e invitaciones]
+    I --> R[Preparar y realizar recorrido]
+    I --> M[Monitoreo del guardián]
+    I --> X[Alerta recibida]
+    I --> Z[Mapa y reporte de riesgos]
+    I --> H[Historial]
+    X --> M
+    R --> H
+```
+
+La barra inferior conecta Inicio, Guardianes, Riesgos e Historial. Los accesos de Inicio permiten demostrar todos los módulos; la alerta recibida abre la sesión correspondiente en Monitoreo del guardián.
 
 ## Qué está simulado
 
@@ -79,6 +92,8 @@ Flujo principal: Autenticación → Inicio → Guardianes → Preparar recorrido
 | Mapa de riesgos | Servicio de mapas | Imagen vectorial (`map_background`), con variante para tema oscuro. Sin GPS ni mapa real. |
 | Evidencia fotográfica | Cámara y almacenamiento en la nube | Recuadro simulado (`EvidencePlaceholder`); "Tomar foto" y "Galería" solo marcan que hay una foto, no hay cámara real. |
 | Contactos | Agenda del teléfono | Lista de contactos de prueba |
+
+El botón de llamada de Monitoreo y Alerta recibida abre el marcador telefónico del dispositivo mediante `ACTION_DIAL`; la llamada no se inicia automáticamente.
 
 ## Permisos previstos
 
@@ -161,6 +176,7 @@ Capturas tomadas en el emulador (Pixel 9), tema claro, agrupadas por flujo.
 </tr>
 </table>
 
+<<<<<<< HEAD
 ### Monitoreo, alerta recibida e historial
 
 <table>
@@ -170,6 +186,9 @@ Capturas tomadas en el emulador (Pixel 9), tema claro, agrupadas por flujo.
 <td><img src="assets/historial-lista.png" width="200"/><br><sub>Historial de recorridos finalizados.</sub></td>
 </tr>
 </table>
+=======
+Las pantallas de Monitoreo del guardián, Alerta recibida e Historial ya están implementadas. Sus capturas deben tomarse en el emulador después de compilar la rama de Samuel; el entorno automatizado usado para preparar este cambio no incluye Android SDK ni emulador.
+>>>>>>> e834b20d1a9103ef5e848dbcbd6c420188c85ec4
 
 
 ## Distribución del trabajo
