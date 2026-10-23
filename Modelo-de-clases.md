@@ -1,8 +1,52 @@
 # Modelo de clases
 
+## Evolución del diagrama
+
+### Entrega 1: modelo del dominio
+
 ![Diagrama de clases del dominio](assets/diagrama-clases.jpeg)
 
-El modelo representa las entidades principales del problema y las relaciones entre ellas, independientemente de la tecnología utilizada para implementar la aplicación.
+### Entrega 2: clases conectadas a servicios reales
+
+```mermaid
+classDiagram
+    class AuthRepository {
+        <<interface>>
+    }
+    class FirebaseAuthRepository
+    class AuthViewModel
+    AuthRepository <|.. FirebaseAuthRepository
+    AuthViewModel --> AuthRepository
+
+    class RunSensorMonitor {
+        <<interface>>
+    }
+    class AndroidRunSensorMonitor
+    class IncidentDetector
+    class RunViewModel
+    RunSensorMonitor <|.. AndroidRunSensorMonitor
+    AndroidRunSensorMonitor --> IncidentDetector
+    RunViewModel --> RunSensorMonitor
+
+    class LocationRepository
+    class EvidencePhotoStorage
+    class RiskMapViewModel
+    class ReportRiskViewModel
+    RiskMapViewModel --> LocationRepository
+    ReportRiskViewModel --> LocationRepository
+    ReportRiskViewModel --> EvidencePhotoStorage
+
+    class RoutePlannerViewModel
+    class OsrmRouteRepository
+    class KtorOsrmRouteService
+    RoutePlannerViewModel --> LocationRepository
+    RoutePlannerViewModel --> OsrmRouteRepository
+    OsrmRouteRepository --> KtorOsrmRouteService
+```
+
+El modelo original describe el problema completo. Este segundo diagrama muestra las clases que conectamos en la Entrega 2: Firebase, sensores, ubicación, fotos y rutas. Guardianes, alertas recibidas y sesiones compartidas conservan repositorios de prueba.
+
+El modelo de la Entrega 1 representa las entidades principales del problema y sus relaciones, independientemente de la tecnología utilizada para implementar la aplicación.
 
 ## Clases principales
 

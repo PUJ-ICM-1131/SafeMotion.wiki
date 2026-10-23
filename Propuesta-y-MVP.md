@@ -62,6 +62,8 @@ Safe Motion es una aplicación móvil nativa para Android orientada al acompaña
 
 El criterio principal de éxito es que una alerta confirmada llegue con una ubicación útil sin exigir una acción del corredor durante el incidente.
 
+Este flujo describe el objetivo del producto. En la Entrega 2 los sensores se leen con la app abierta, mientras que el seguimiento compartido y los avisos a guardianes continúan simulados; el monitoreo con pantalla bloqueada queda para una etapa posterior.
+
 ## Requisitos técnicos propuestos
 
 | Requisito | Implementación propuesta | Función |

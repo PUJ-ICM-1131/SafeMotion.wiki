@@ -8,7 +8,7 @@ Esta página documenta las funciones reales que se agregaron a Safe Motion en la
 | --- | --- | --- | --- |
 | Autenticación | Firebase Authentication con correo y contraseña | Juan Diego Ariza | Completo |
 | Hardware | Cámara, galería y almacenamiento interno para la evidencia de los reportes | Diego Alejandro Mendoza | Completo |
-| Sensores | Acelerómetro y giroscopio para detectar caídas | Sebastián Peralta | Pendiente |
+| Sensores | Acelerómetro y giroscopio para detectar caídas e inactividad | Sebastián Peralta | Implementado y probado en emulador |
 | Mapas y localización | OpenStreetMap (osmdroid) con cuadros de MapTiler y ubicación con FusedLocationProvider | Diego Alejandro Mendoza | Completo |
 | Rutas entre dos puntos | OSRM sobre el mismo mapa | Samuel Giraldo | Completo |
 | Bono: mapa distinto a Google Maps | OpenStreetMap + MapTiler + OSRM | Todo el equipo | Completo |
@@ -50,12 +50,13 @@ En el estado (`ReportRiskUiState`) se guarda `photoPath` y `photoSource` (`CAMER
 
 ## Sensores
 
-`[Pendiente: Sebastián Peralta]`
+Al iniciar un recorrido, `RunViewModel` activa `AndroidRunSensorMonitor`. Este registra el acelerómetro y el giroscopio con `SensorManager` y envía sus lecturas a `IncidentDetector`. Si falta alguno de los dos sensores, el monitoreo no se activa y la pantalla muestra su disponibilidad.
 
-- Sensores usados (acelerómetro y giroscopio) y cómo se registran con `SensorManager`.
-- Criterio para detectar una caída o inactividad.
-- Cómo se dispara la cuenta regresiva de 30 segundos de `RunViewModel`.
-- Cuándo se registran y se liberan los listeners.
+Una posible caída requiere un impacto de al menos **24 m/s²** y un giro de al menos **2,5 rad/s**, detectados con una diferencia máxima de un segundo. La inactividad se detecta tras **60 segundos** sin cambios de movimiento suficientes. Estos umbrales son una regla de prueba para el prototipo, no una validación clínica.
+
+Cuando el detector emite un incidente, `RunViewModel` detiene los listeners, abre la pantalla de alerta y comienza la cuenta regresiva de **30 segundos**. Si el corredor cancela, vuelve al recorrido y el monitoreo se registra de nuevo. Si no cancela, el incidente se confirma en `MockRunRepository`; el aviso a guardianes sigue siendo simulado. Los listeners también se liberan al finalizar el recorrido o destruir el ViewModel.
+
+Probamos en el emulador una caída inyectando lecturas de ambos sensores y comprobamos la alerta y su cancelación. Dejando las lecturas estables apareció la alerta de inactividad y se confirmó al terminar la cuenta regresiva. Falta repetir la prueba en un teléfono físico. El monitoreo actual está ligado al recorrido con la app abierta; **no** hay un servicio en primer plano que garantice detección con la pantalla bloqueada.
 
 ## Mapas y localización
 
@@ -151,6 +152,12 @@ La cámara se declara con `uses-feature android:required="false"`, para que la a
 | Notificaciones push a guardianes | No implementadas |
 | Contactos | Lista de prueba |
 
+## Comprobación
+
+El 23 de octubre ejecutamos `:app:testDebugUnitTest`, `:app:lintDebug` y `:app:assembleDebug`: pasaron 41 pruebas unitarias, lint no reportó errores y se generó el APK de depuración. En el emulador comprobamos registro con Firebase, mapa y ubicación, rutas a pie y en bicicleta, fotos de cámara y galería guardadas internamente y una alerta activada por lecturas de los dos sensores. La cuenta usada para la prueba se eliminó después.
+
+Queda pendiente probar sensores y permisos en un teléfono físico. El aviso a guardianes no es una notificación real; esa parte se demuestra como simulación.
+
 ## Capturas
 
 Capturas tomadas en el emulador (Pixel 9), tema claro.
@@ -176,4 +183,9 @@ Capturas tomadas en el emulador (Pixel 9), tema claro.
 
 ### Sensores y rutas
 
-`[Pendiente: captura de la alerta disparada por los sensores (assets/e2-sensores.png).]`
+<table>
+<tr>
+<td><img src="assets/e2-sensores.png" width="200"/><br><sub>Alerta de caída activada al inyectar lecturas de acelerómetro y giroscopio en el emulador.</sub></td>
+<td><img src="assets/e2-ruta-osrm.png" width="200"/><br><sub>Ruta para bicicleta calculada con OSRM y dibujada sobre el mapa.</sub></td>
+</tr>
+</table>

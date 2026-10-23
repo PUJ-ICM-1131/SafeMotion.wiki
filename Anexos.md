@@ -7,8 +7,8 @@
 
 ## Diagramas
 
-- [Diagrama de casos de uso en tamaño completo](assets/diagrama-casos-de-uso.png)
-- [Diagrama de clases en tamaño completo](assets/diagrama-clases.jpeg)
+- [Casos de uso: diagrama inicial y evolución de la Entrega 2](Casos-de-uso-e-historias-de-usuario)
+- [Modelo de clases: diagrama inicial y clases conectadas en la Entrega 2](Modelo-de-clases)
 
 ## Vista previa
 
@@ -25,5 +25,5 @@
 - Curso: Computación Móvil.
 - Grupo: Equipo 2 - Nexo Móvil.
 - Proyecto: Safe Motion.
-- Versión documentada: agosto de 2026.
+- Versión documentada: octubre de 2026 (Entrega 2).
 

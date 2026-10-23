@@ -1,6 +1,41 @@
 # Casos de uso e historias de usuario
 
-![Diagrama de casos de uso](assets/diagrama-casos-de-uso.png)
+## Evolución del diagrama
+
+### Entrega 1: propuesta completa
+
+![Diagrama de casos de uso de la Entrega 1](assets/diagrama-casos-de-uso.png)
+
+### Entrega 2: alcance mono-usuario implementado
+
+```mermaid
+flowchart LR
+    corredor["Corredor o ciclista"]
+    guardian["Guardián de prueba"]
+    sensores["Acelerómetro y giroscopio"]
+    firebase["Firebase Auth"]
+    gps["Ubicación del teléfono"]
+    camara["Cámara o galería"]
+    rutas["OSRM"]
+
+    corredor --> acceso(["Registrarse e iniciar sesión"])
+    corredor --> recorrido(["Iniciar recorrido"])
+    corredor --> cancelar(["Cancelar alerta en 30 s"])
+    corredor --> mapa(["Consultar mapa de riesgos"])
+    corredor --> reporte(["Reportar riesgo con foto"])
+    corredor --> planear(["Planear ruta entre dos puntos"])
+    guardian -. datos simulados .-> recorrido
+    sensores --> detectar(["Detectar caída o inactividad"])
+    detectar --> cancelar
+    acceso --> firebase
+    mapa --> gps
+    reporte --> gps
+    reporte --> camara
+    planear --> gps
+    planear --> rutas
+```
+
+El primer diagrama recoge el producto completo. El segundo separa lo que ya funciona con hardware y servicios reales de lo que todavía se muestra con datos de prueba. El aviso a guardianes no se envía a otro teléfono en esta entrega.
 
 ## Actores
 
@@ -10,16 +45,16 @@ Es el usuario principal. Se autentica, invita guardianes, inicia recorridos, con
 
 ### Guardián
 
-Se autentica, acepta invitaciones, consulta la ubicación del corredor en tiempo real y recibe alertas.
+En la propuesta completa, se autentica, acepta invitaciones, consulta la ubicación del corredor en tiempo real y recibe alertas. En la Entrega 2 estas pantallas usan datos de prueba; aún no hay comunicación entre dos cuentas.
 
 ### Sistema
 
-Representa la detección automática ejecutada por el teléfono. Analiza acelerómetro y giroscopio en segundo plano para identificar caídas o periodos anormales de inactividad.
+Representa la detección automática ejecutada por el teléfono durante un recorrido con la app abierta. Analiza acelerómetro y giroscopio para identificar caídas o periodos anormales de inactividad. No se ha implementado monitoreo con la pantalla bloqueada.
 
 ## Relaciones principales
 
-- **Detectar caída/inactividad** incluye **Enviar alerta automática** cuando el incidente se confirma.
-- **Cancelar alerta** extiende la detección durante la ventana de 30 segundos y evita el envío cuando se trata de una falsa alarma.
+- **Detectar caída/inactividad** inicia la cuenta regresiva; al llegar a cero, se confirma un aviso simulado para los guardianes.
+- **Cancelar alerta** detiene la cuenta regresiva de 30 segundos y evita confirmar el aviso cuando se trata de una falsa alarma.
 - **Reportar zona de riesgo** incluye **Adjuntar evidencia fotográfica** para respaldar el reporte comunitario.
 
 ## Historias de usuario derivadas
@@ -42,7 +77,7 @@ Representa la detección automática ejecutada por el teléfono. Analiza aceler�
 
 Cada historia se cubre con una o más pantallas del prototipo y de la app. Los nombres de pantalla corresponden a la tabla de [Diseño de interfaz y navegación](Diseno-de-interfaz-y-navegacion); el detalle técnico está en [Implementación de UI](Implementacion-de-UI).
 
-En esta entrega la autenticación, el backend, el GPS y los sensores se simulan con datos mock, por lo que los criterios se describen desde lo que el usuario ve y hace en la interfaz.
+La tabla nació para la interfaz de la Entrega 1. En la Entrega 2 ya son reales Firebase Auth, los sensores, la ubicación del mapa y reportes, la cámara, la galería y las rutas. El seguimiento del recorrido y las acciones del guardián siguen con datos de prueba.
 
 | ID | Historia | Pantalla(s) | Criterios de aceptación |
 | --- | --- | --- | --- |
@@ -51,8 +86,8 @@ En esta entrega la autenticación, el backend, el GPS y los sensores se simulan 
 | HU-03 | Aceptar o rechazar una invitación (guardián) | Invitaciones recibidas | • Muestra quién envía la invitación.<br>• Ofrece las acciones Aceptar y Rechazar.<br>• Tras responder, la invitación cambia de estado y sale de la lista de pendientes. |
 | HU-04 | Iniciar un recorrido | Preparar recorrido → Recorrido activo | • Permite elegir el tipo de actividad (correr o ciclismo).<br>• Exige seleccionar al menos un guardián.<br>• Al iniciar, muestra tiempo, distancia y estado del GPS, de los sensores y de los guardianes conectados.<br>• Pide confirmación explícita antes de finalizar el recorrido. |
 | HU-05 | Ver la ubicación en tiempo real (guardián) | Monitoreo del guardián | • Muestra la ubicación del corredor, el trazado y el estado de la sesión.<br>• Indica cuándo la sesión ha finalizado. |
-| HU-06 | Detectar caída o inactividad (sistema) | Recorrido activo → Alerta de incidente | • Cuando se detecta un incidente, la app abre automáticamente la Alerta de incidente sin que el usuario haga nada.<br>• En esta entrega la detección se dispara de forma simulada. |
-| HU-07 | Cancelar una alerta dentro de 30 segundos | Alerta de incidente | • Muestra una cuenta regresiva visible de 30 segundos.<br>• El botón de cancelar es grande e inequívoco.<br>• Si se cancela, vuelve a Recorrido activo y no se envía alerta.<br>• Si la cuenta llega a cero, se envía la alerta y se muestra la confirmación. |
+| HU-06 | Detectar caída o inactividad (sistema) | Recorrido activo → Alerta de incidente | • Cuando se detecta un incidente, la app abre automáticamente la Alerta de incidente sin que el usuario haga nada.<br>• En la Entrega 2 lo disparan el acelerómetro y el giroscopio; quedan botones de simulación para la demostración. |
+| HU-07 | Cancelar una alerta dentro de 30 segundos | Alerta de incidente | • Muestra una cuenta regresiva visible de 30 segundos.<br>• El botón de cancelar es grande e inequívoco.<br>• Si se cancela, vuelve a Recorrido activo y no se confirma el aviso.<br>• Si la cuenta llega a cero, se confirma el aviso simulado. |
 | HU-08 | Recibir una alerta con la ubicación del incidente (guardián) | Alerta recibida | • Muestra el tipo de incidente, la hora y la última ubicación.<br>• Da acceso al mapa desde la alerta. |
 | HU-09 | Consultar zonas de riesgo antes de salir | Mapa de riesgos (también desde Preparar recorrido) | • Muestra los puntos reportados en el mapa.<br>• Al seleccionar un punto, muestra su categoría, descripción y evidencia fotográfica. |
 | HU-10 | Reportar una zona de riesgo con fotografía | Reportar riesgo | • Pide categoría (mala iluminación, inseguridad, vía en mal estado o tráfico pesado), descripción y ubicación.<br>• La fotografía es obligatoria: sin foto no se puede enviar.<br>• Al enviar, confirma con un mensaje y vuelve a la pantalla anterior. |
