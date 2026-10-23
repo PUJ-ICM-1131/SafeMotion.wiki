@@ -6,6 +6,7 @@
 - [Modelo de clases](Modelo-de-clases)
 - [Diseño de interfaz](Diseno-de-interfaz-y-navegacion)
 - [Implementación de UI](Implementacion-de-UI)
+- [Implementación mono-usuario](Implementacion-mono-usuario)
 - [Anexos](Anexos)
 
 ---

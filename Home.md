@@ -35,9 +35,16 @@ Safe Motion convierte la seguridad en el centro del producto:
 - [Casos de uso e historias de usuario](Casos-de-uso-e-historias-de-usuario)
 - [Modelo de clases](Modelo-de-clases)
 - [Diseño de interfaz y navegación](Diseno-de-interfaz-y-navegacion)
+- [Implementación de UI](Implementacion-de-UI) (Entrega 1)
+- [Implementación mono-usuario](Implementacion-mono-usuario) (Entrega 2)
 - [Anexos](Anexos)
 
 ## Estado documentado
 
-Esta wiki reúne la documentación presentada para la entrega de la semana 8 del curso de Computación Móvil: propuesta actualizada, modelo funcional, casos de uso, modelo del dominio, diseño de navegación y anexos de la sustentación.
+| Entrega | Contenido | Dónde está |
+| --- | --- | --- |
+| Entrega 1: Diseño | Propuesta, casos de uso, modelo de clases, prototipos e interfaz en Compose con datos simulados | [Implementación de UI](Implementacion-de-UI) |
+| Entrega 2: Implementación mono-usuario | Autenticación con Firebase, cámara, galería y almacenamiento interno, sensores, mapa de OpenStreetMap con ubicación real y rutas entre dos puntos | [Implementación mono-usuario](Implementacion-mono-usuario) |
+
+Los diagramas de casos de uso y de clases se actualizan en cada entrega. Las versiones anteriores se conservan en sus páginas para mostrar la evolución del diseño.
 
