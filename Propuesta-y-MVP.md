@@ -80,8 +80,22 @@ Este flujo describe el objetivo del producto. En la Entrega 2 los sensores se le
 
 ## Qué cambió respecto a la propuesta inicial
 
-El alcance del proyecto no cambió: sigue siendo la app de acompañamiento y seguridad para corredores y ciclistas solitarios descrita en la primera propuesta. Lo que se precisó al construir el diseño y la interfaz:
+El alcance del proyecto no cambió: sigue siendo la app de acompañamiento y seguridad para corredores y ciclistas solitarios descrita en la primera propuesta. Lo que se precisó en cada entrega:
+
+### Entrega 1: Diseño
 
 - Se agregaron pantallas de apoyo que no estaban detalladas en el documento original pero cubren los mismos casos de uso: selección de contactos para invitar guardianes, invitaciones recibidas y el resumen final de un recorrido.
-- El mapa de riesgos se muestra con una imagen simulada (sin un servicio de mapas real) y la evidencia fotográfica de los reportes se simula con un recuadro, sin usar la cámara del dispositivo.
-- La autenticación y los datos de guardianes, recorridos y zonas de riesgo usan repositorios mock, también según lo permitido para esta entrega.
+- El mapa de riesgos se mostró con una imagen simulada y la evidencia fotográfica con un recuadro, sin usar la cámara del dispositivo.
+- La autenticación y los datos de guardianes, recorridos y zonas de riesgo usaron repositorios mock, según lo permitido para esa entrega.
+
+### Entrega 2: Implementación mono-usuario
+
+- **Mapas:** la propuesta contemplaba Google Maps Platform. Se reemplazó por OpenStreetMap (osmdroid) con cuadros de MapTiler, y las rutas se calculan con OSRM. Ambos servicios trabajan con datos abiertos y no requieren facturación.
+- **Autenticación:** se conectó Firebase Authentication con correo y contraseña. Firestore, Storage y FCM quedan para la entrega multiusuario.
+- **Evidencia fotográfica:** se toma con la cámara o se elige de la galería y se guarda en el almacenamiento interno del teléfono, en lugar de la nube.
+- **Ubicación:** el mapa muestra la posición real del usuario y cada reporte de riesgo se ubica con el GPS y su dirección.
+- **Sensores:** la detección de caídas e inactividad usa el acelerómetro y el giroscopio mientras la app está abierta.
+- **Pantalla nueva:** *Planear ruta*, desde Preparar recorrido, para calcular el camino a pie o en bicicleta hasta un destino.
+- **Siguen simulados:** guardianes, invitaciones, monitoreo, alertas recibidas y contactos, porque requieren varios usuarios conectados.
+
+[Descargar la propuesta formal en PDF](assets/Propuesta-Proyecto-Movil.pdf)
