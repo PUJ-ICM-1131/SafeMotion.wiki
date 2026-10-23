@@ -1,0 +1,149 @@
+# Implementación mono-usuario (Entrega 2)
+
+Esta página documenta las funciones reales que se agregaron a Safe Motion en la Entrega 2. Sobre la interfaz de la Entrega 1 ([Implementación de UI](Implementacion-de-UI)) se conectaron la autenticación, el hardware del teléfono, los sensores, el mapa, la ubicación y el cálculo de rutas. La aplicación funciona para un solo usuario: los datos de los demás (guardianes, alertas, zonas reportadas por otros) siguen siendo de prueba.
+
+## Resumen por requisito
+
+| Requisito | Implementación | Responsable | Estado |
+| --- | --- | --- | --- |
+| Autenticación | Firebase Authentication con correo y contraseña | Juan Diego Ariza | Completo |
+| Hardware | Cámara, galería y almacenamiento interno para la evidencia de los reportes | Diego Alejandro Mendoza | Completo |
+| Sensores | Acelerómetro y giroscopio para detectar caídas | Sebastián Peralta | Pendiente |
+| Mapas y localización | OpenStreetMap (osmdroid) con cuadros de MapTiler y ubicación con FusedLocationProvider | Diego Alejandro Mendoza | Completo |
+| Rutas entre dos puntos | OSRM sobre el mismo mapa | Samuel Giraldo | Pendiente |
+| Bono: mapa distinto a Google Maps | OpenStreetMap + MapTiler + OSRM | Todo el equipo | Completo |
+
+## Autenticación
+
+La autenticación usa **Firebase Authentication** con correo y contraseña.
+
+| Elemento | Detalle |
+| --- | --- |
+| Interfaz | `AuthRepository` define las operaciones; la app usa la implementación `FirebaseAuthRepository`. El repositorio mock de la Entrega 1 se eliminó. |
+| Iniciar sesión | `signInWithEmailAndPassword` |
+| Registrarse | `createUserWithEmailAndPassword` y luego `updateProfile` para guardar el nombre |
+| Recuperar contraseña | `sendPasswordResetEmail` envía un correo para restablecerla |
+| Sesión guardada | `restoreSession()` revisa `currentUser` al abrir la app; si ya hay sesión, entra directo a Inicio |
+| Cerrar sesión | `signOut()` |
+| Errores | Las excepciones de Firebase se traducen a `AuthFailure` (credenciales inválidas, correo ya registrado, contraseña débil, sin red) y la pantalla muestra un mensaje desde `strings.xml` |
+| Corrutinas | Las tareas de Firebase se esperan con `await()` (`kotlinx-coroutines-play-services`) dentro del `viewModelScope` de `AuthViewModel` |
+
+El nombre del usuario autenticado se usa como autor de los reportes de riesgo.
+
+## Hardware: cámara, galería y almacenamiento interno
+
+La fotografía es obligatoria para reportar una zona de riesgo (HU-10). En la Entrega 1 era un recuadro simulado; ahora es una foto real.
+
+| Elemento | Implementación |
+| --- | --- |
+| Cámara | `ActivityResultContracts.TakePicture`. La app crea un archivo vacío y le pasa a la cámara una `Uri` de `FileProvider` para que escriba la foto ahí. |
+| Permiso de cámara | `ActivityResultContracts.RequestPermission(CAMERA)` antes de abrir la cámara. Si el usuario lo niega, se muestra un aviso y puede usar la galería. |
+| Galería | `ActivityResultContracts.PickVisualMedia` (selector de fotos de Android). No necesita permiso. |
+| Almacenamiento interno | `EvidencePhotoStorage` guarda todas las fotos en `filesDir/evidence`. La foto de la galería se copia ahí en `Dispatchers.IO`, para que el reporte no dependa de que el usuario la borre de su galería. |
+| FileProvider | Autoridad `${applicationId}.fileprovider`, configurado en `res/xml/file_paths.xml` para exponer solo la carpeta `evidence/`. |
+| Mostrar la foto | `EvidencePhoto` lee el archivo con `BitmapFactory`, lo reduce con `inSampleSize` para no gastar memoria y lo gira según la orientación EXIF (`ExifInterface`). Se ve en el formulario y en el detalle de la zona. |
+| Quitar la foto | Al quitarla o cancelar el reporte, el archivo se borra del almacenamiento interno. |
+
+**Flujo:** Reportar riesgo → *Tomar foto* (pide permiso → cámara → foto guardada) o *Galería* (selector → copia interna) → vista previa → Enviar reporte → la foto aparece en el detalle de la zona en el mapa.
+
+En el estado (`ReportRiskUiState`) se guarda `photoPath` y `photoSource` (`CAMERA` o `GALLERY`). La validación de la Entrega 1 se mantiene: sin foto el reporte no se puede enviar.
+
+## Sensores
+
+`[Pendiente: Sebastián Peralta]`
+
+- Sensores usados (acelerómetro y giroscopio) y cómo se registran con `SensorManager`.
+- Criterio para detectar una caída o inactividad.
+- Cómo se dispara la cuenta regresiva de 30 segundos de `RunViewModel`.
+- Cuándo se registran y se liberan los listeners.
+
+## Mapas y localización
+
+### Mapa
+
+El mapa de riesgos (HU-09) dejó de ser una imagen y ahora es un mapa real de Bogotá.
+
+| Elemento | Implementación |
+| --- | --- |
+| Librería | `osmdroid` 6.1.20, dentro de Compose con `AndroidView` (componente `RiskOsmMap`) |
+| Cuadros del mapa | MapTiler (estilo *streets-v2*), con una fuente propia que extiende `OnlineTileSourceBase` y agrega la API key |
+| Zonas de riesgo | Cada `RiskZone` tiene `latitude` y `longitude` reales. Se dibujan como `Marker` con un pin vectorial (`ic_map_pin`) teñido con el color de su categoría. |
+| Selección | Al tocar un pin se abre el detalle de la zona y el mapa se centra en ella con una animación. |
+| Créditos | `CopyrightOverlay` muestra "© MapTiler © OpenStreetMap contributors", como piden las licencias. |
+| Ajustes | `Configuration.userAgentValue` con un nombre propio de la app y `clipToBounds()` para que el mapa no se dibuje encima de la barra superior al arrastrarlo. |
+
+### Ubicación del usuario
+
+| Elemento | Implementación |
+| --- | --- |
+| Proveedor | `FusedLocationProviderClient` (`play-services-location` 21.3.0) en `LocationRepository` |
+| Lectura | `getCurrentLocation(PRIORITY_HIGH_ACCURACY)`; si no hay lectura nueva, usa `lastLocation` |
+| Permiso | `ActivityResultContracts.RequestMultiplePermissions` con ubicación precisa y aproximada, al tocar el botón de ubicación del mapa |
+| En el mapa | Un marcador muestra la posición del usuario y el mapa se mueve hacia ella |
+| Errores | Si se niega el permiso o no hay ubicación, se muestra un aviso (`LocationNotice`) y el mapa queda centrado en Bogotá |
+
+El estado (`RiskMapUiState`) guarda `userLocation`, `isLocating` y `locationUnavailable`; `RiskMapViewModel` pide la ubicación en una corrutina y la pantalla solo dibuja el resultado.
+
+> Para probar en el emulador: *Extended controls → Location* y fijar un punto en Bogotá.
+
+## Rutas entre dos puntos
+
+`[Pendiente: Samuel Giraldo]`
+
+- Cómo se eligen el origen y el destino.
+- Llamada al servicio de OSRM y datos que devuelve (trazado, distancia y duración).
+- Cómo se dibuja la ruta sobre `RiskOsmMap` (`Polyline`).
+- Manejo de errores (sin red, sin ruta).
+
+## Bono: mapa distinto a Google Maps
+
+Safe Motion no usa Google Maps en ninguna parte:
+
+- **Mapa:** OpenStreetMap con la librería osmdroid.
+- **Cuadros:** MapTiler. Se eligió porque los servidores públicos de OpenStreetMap bloquean a las aplicaciones (error *Access blocked*) y CARTO ahora pide una API key; MapTiler tiene un plan gratuito con API key.
+- **Rutas:** OSRM (Open Source Routing Machine), que trabaja con datos de OpenStreetMap.
+- **Ubicación:** FusedLocationProvider de Google Play Services, que solo da las coordenadas del GPS y no es un API de mapas.
+
+## Permisos
+
+Todos los permisos peligrosos se piden en tiempo de ejecución, en el momento en que se necesitan.
+
+| Permiso | Tipo | Dónde se usa |
+| --- | --- | --- |
+| `INTERNET`, `ACCESS_NETWORK_STATE` | Normal | Firebase, cuadros del mapa y rutas |
+| `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` | Peligroso, en tiempo de ejecución | Botón de ubicación del mapa de riesgos |
+| `CAMERA` | Peligroso, en tiempo de ejecución | Tomar foto en Reportar riesgo |
+
+La cámara se declara con `uses-feature android:required="false"`, para que la app se pueda instalar en dispositivos sin cámara (en ese caso se usa la galería).
+
+## Dependencias nuevas
+
+| Dependencia | Versión | Uso |
+| --- | --- | --- |
+| Firebase BOM (`firebase-auth`) | 35.1.0 | Autenticación |
+| `kotlinx-coroutines-play-services` | 1.11.0 | `await()` sobre las tareas de Firebase y de ubicación |
+| `org.osmdroid:osmdroid-android` | 6.1.20 | Mapa de OpenStreetMap |
+| `com.google.android.gms:play-services-location` | 21.3.0 | Ubicación actual |
+
+## Qué sigue siendo simulado
+
+| Funcionalidad | En la Entrega 2 |
+| --- | --- |
+| Guardianes, invitaciones y alertas recibidas | Datos de prueba: la app es mono-usuario y no hay backend compartido |
+| Zonas de riesgo de otros usuarios | Repositorio en memoria con 6 zonas de prueba en coordenadas reales; los reportes propios se agregan ahí y se pierden al cerrar la app |
+| Notificaciones push a guardianes | No implementadas |
+| Contactos | Lista de prueba |
+
+## Capturas
+
+`[Agregar capturas del emulador]`
+
+| Archivo sugerido | Qué muestra |
+| --- | --- |
+| `assets/e2-login.png` | Inicio de sesión con Firebase |
+| `assets/e2-mapa-real.png` | Mapa de Bogotá con los pines por categoría |
+| `assets/e2-mapa-ubicacion.png` | Ubicación del usuario en el mapa |
+| `assets/e2-reporte-foto.png` | Reporte con la foto tomada o elegida |
+| `assets/e2-detalle-foto.png` | Detalle de la zona con la foto real |
+| `assets/e2-sensores.png` | Alerta disparada por los sensores |
+| `assets/e2-ruta.png` | Ruta entre dos puntos |
