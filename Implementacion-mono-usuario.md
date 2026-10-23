@@ -37,7 +37,7 @@ La fotografía es obligatoria para reportar una zona de riesgo (HU-10). En la En
 | Elemento | Implementación |
 | --- | --- |
 | Cámara | `ActivityResultContracts.TakePicture`. La app crea un archivo vacío y le pasa a la cámara una `Uri` de `FileProvider` para que escriba la foto ahí. |
-| Permiso de cámara | `ActivityResultContracts.RequestPermission(CAMERA)` antes de abrir la cámara. Si el usuario lo niega, se muestra un aviso y puede usar la galería. |
+| Permiso de cámara | `rememberPermissionState(CAMERA)` de Accompanist antes de abrir la cámara. Si el usuario lo niega, se muestra un aviso y puede usar la galería. |
 | Galería | `ActivityResultContracts.PickVisualMedia` (selector de fotos de Android). No necesita permiso. |
 | Almacenamiento interno | `EvidencePhotoStorage` guarda todas las fotos en `filesDir/evidence`. La foto de la galería se copia ahí en `Dispatchers.IO`, para que el reporte no dependa de que el usuario la borre de su galería. |
 | FileProvider | Autoridad `${applicationId}.fileprovider`, configurado en `res/xml/file_paths.xml` para exponer solo la carpeta `evidence/`. |
@@ -78,9 +78,11 @@ El mapa de riesgos (HU-09) dejó de ser una imagen y ahora es un mapa real de Bo
 | --- | --- |
 | Proveedor | `FusedLocationProviderClient` (`play-services-location` 21.3.0) en `LocationRepository` |
 | Lectura | `getCurrentLocation(PRIORITY_HIGH_ACCURACY)`; si no hay lectura nueva, usa `lastLocation` |
-| Permiso | `ActivityResultContracts.RequestMultiplePermissions` con ubicación precisa y aproximada, al tocar el botón de ubicación del mapa |
+| Permiso | `rememberMultiplePermissionsState` de Accompanist con ubicación precisa y aproximada, al abrir el mapa y al tocar el botón de ubicación |
 | En el mapa | Un marcador muestra la posición del usuario y el mapa se mueve hacia ella |
 | Errores | Si se niega el permiso o no hay ubicación, se muestra un aviso (`LocationNotice`) y el mapa queda centrado en Bogotá |
+
+**Ubicación del reporte:** en Reportar riesgo, el botón *Usar mi ubicación actual* toma las coordenadas del GPS y las convierte en una dirección con `Geocoder` (geocodificación inversa). La zona reportada aparece en el mapa en esa posición. Si el Geocoder no encuentra una dirección, se muestran las coordenadas.
 
 El estado (`RiskMapUiState`) guarda `userLocation`, `isLocating` y `locationUnavailable`; `RiskMapViewModel` pide la ubicación en una corrutina y la pantalla solo dibuja el resultado.
 
@@ -124,6 +126,7 @@ La cámara se declara con `uses-feature android:required="false"`, para que la a
 | `kotlinx-coroutines-play-services` | 1.11.0 | `await()` sobre las tareas de Firebase y de ubicación |
 | `org.osmdroid:osmdroid-android` | 6.1.20 | Mapa de OpenStreetMap |
 | `com.google.android.gms:play-services-location` | 21.3.0 | Ubicación actual |
+| `com.google.accompanist:accompanist-permissions` | 0.37.3 | Permisos en tiempo de ejecución desde Compose |
 
 ## Qué sigue siendo simulado
 
