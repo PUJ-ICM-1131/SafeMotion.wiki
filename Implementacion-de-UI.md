@@ -1,7 +1,7 @@
 # Implementación de UI
 
 Esta página reúne las decisiones y el estado real de la interfaz de Safe Motion en Android Studio para la Entrega 1 (Diseño).
-
+> Esta página describe la Entrega 1, en la que los servicios estaban simulados. Lo que se implementó de forma real en la Entrega 2 (autenticación, cámara, galería, almacenamiento interno, sensores, mapa, ubicación y rutas) está en [Implementación mono-usuario](Implementacion-mono-usuario).
 ## Alcance de esta entrega
 
 - Interfaz completa en Jetpack Compose con navegación básica que cubre todos los casos de uso (ver [Casos de uso e historias de usuario](Casos-de-uso-e-historias-de-usuario)).
@@ -83,15 +83,15 @@ La barra inferior conecta Inicio, Guardianes, Riesgos e Historial. Los accesos d
 
 ## Qué está simulado
 
-| Funcionalidad | Solución prevista | En esta entrega |
-| --- | --- | --- |
-| Autenticación | Firebase Auth | Repositorio mock con usuarios de prueba |
-| Ubicación en vivo del corredor | GPS y Firestore | Coordenadas y trazado simulados |
-| Detección de caídas | Acelerómetro y giroscopio | Disparo simulado del flujo de alerta |
-| Notificaciones a guardianes | Notificaciones push (FCM) | Pantalla de alerta recibida con datos de prueba |
-| Mapa de riesgos | Servicio de mapas | Imagen vectorial (`map_background`), con variante para tema oscuro. Sin GPS ni mapa real. |
-| Evidencia fotográfica | Cámara y almacenamiento en la nube | Recuadro simulado (`EvidencePlaceholder`); "Tomar foto" y "Galería" solo marcan que hay una foto, no hay cámara real. |
-| Contactos | Agenda del teléfono | Lista de contactos de prueba |
+| Funcionalidad | Solución prevista | En la Entrega 1 | En la Entrega 2 |
+| --- | --- | --- | --- |
+| Autenticación | Firebase Auth | Repositorio mock con usuarios de prueba | Real: Firebase Authentication |
+| Ubicación en vivo del corredor | GPS y Firestore | Coordenadas y trazado simulados | Ubicación actual real con FusedLocationProvider en el mapa de riesgos |
+| Detección de caídas | Acelerómetro y giroscopio | Disparo simulado del flujo de alerta | Real: acelerómetro y giroscopio |
+| Notificaciones a guardianes | Notificaciones push (FCM) | Pantalla de alerta recibida con datos de prueba | Sigue simulado |
+| Mapa de riesgos | Servicio de mapas | Imagen vectorial (`map_background`), con variante para tema oscuro. Sin GPS ni mapa real. | Real: OpenStreetMap (osmdroid) con MapTiler |
+| Evidencia fotográfica | Cámara y almacenamiento en la nube | Recuadro simulado (`EvidencePlaceholder`); "Tomar foto" y "Galería" solo marcan que hay una foto, no hay cámara real. | Real: cámara, galería y almacenamiento interno |
+| Contactos | Agenda del teléfono | Lista de contactos de prueba | Sigue simulado |
 
 El botón de llamada de Monitoreo y Alerta recibida abre el marcador telefónico del dispositivo mediante `ACTION_DIAL`; la llamada no se inicia automáticamente.
 
@@ -112,7 +112,7 @@ Estos permisos se declararán y solicitarán en las entregas donde se implemente
 2. Abrirlo en Android Studio y esperar la sincronización de Gradle.
 3. Ejecutar la configuración `app` en un emulador o en un dispositivo con Android 7.0 (API 24) o superior.
 
-Versiones utilizadas `[confirmar con el build.gradle.kts del proyecto]`:
+Versiones utilizadas en la Entrega 1:
 
 | Componente | Versión |
 | --- | --- |
