@@ -10,7 +10,7 @@ Esta página documenta las funciones reales que se agregaron a Safe Motion en la
 | Hardware | Cámara, galería y almacenamiento interno para la evidencia de los reportes | Diego Alejandro Mendoza | Completo |
 | Sensores | Acelerómetro y giroscopio para detectar caídas | Sebastián Peralta | Pendiente |
 | Mapas y localización | OpenStreetMap (osmdroid) con cuadros de MapTiler y ubicación con FusedLocationProvider | Diego Alejandro Mendoza | Completo |
-| Rutas entre dos puntos | OSRM sobre el mismo mapa | Samuel Giraldo | Pendiente |
+| Rutas entre dos puntos | OSRM sobre el mismo mapa | Samuel Giraldo | Completo |
 | Bono: mapa distinto a Google Maps | OpenStreetMap + MapTiler + OSRM | Todo el equipo | Completo |
 
 ## Autenticación
@@ -92,12 +92,23 @@ El estado (`RiskMapUiState`) guarda `userLocation`, `isLocating` y `locationUnav
 
 ## Rutas entre dos puntos
 
-`[Pendiente: Samuel Giraldo]`
+La planeación de ruta se abre desde **Preparar recorrido** y reutiliza el mapa, el modelo de coordenadas y el repositorio de ubicación implementados para el mapa de riesgos.
 
-- Cómo se eligen el origen y el destino.
-- Llamada al servicio de OSRM y datos que devuelve (trazado, distancia y duración).
-- Cómo se dibuja la ruta sobre `RiskOsmMap` (`Polyline`).
-- Manejo de errores (sin red, sin ruta).
+| Elemento | Implementación |
+| --- | --- |
+| Origen | La ubicación actual se obtiene con el mismo `LocationRepository` y se guarda como un `MapPoint`. Si falta el permiso de ubicación, la pantalla lo solicita antes de consultar el GPS. |
+| Destino | El usuario toca cualquier punto del `RiskOsmMap`. Un `MapEventsOverlay` convierte el toque en otro `MapPoint` y dibuja un marcador. |
+| Perfil | Correr usa el servidor peatonal `routed-foot`; ciclismo usa `routed-bike`. El perfil se puede cambiar con los chips de la pantalla. |
+| Servicio de rutas | `KtorOsrmRouteService` consulta el API HTTP de OSRM. `OsrmRouteRepository` arma las coordenadas en el orden requerido `longitud,latitud;longitud,latitud` y transforma la respuesta GeoJSON al modelo de la app. |
+| Respuesta | `PlannedRoute` contiene los puntos del trazado, distancia en metros y duración en segundos. La interfaz presenta kilómetros y minutos aproximados. |
+| Dibujo | El componente compartido `RiskOsmMap` recibe la lista de puntos y la representa con una `Polyline`; también ajusta el zoom para mostrar el recorrido completo. |
+| Estado | `RoutePlannerViewModel` conserva origen, destino, perfil, ruta, indicadores de carga y errores mediante `StateFlow`. Las llamadas de ubicación y red se ejecutan en `viewModelScope`. |
+| Navegación | `RoutePlannerRoute` es una ruta serializable de Navigation 3. El perfil inicial se deriva del tipo de actividad elegido en `PrepareRunScreen`. |
+| Errores | Se muestran mensajes específicos para permiso negado, GPS no disponible, destino faltante, falta de red, ruta inexistente y respuesta inválida. |
+
+**Flujo:** Preparar recorrido → *Planear ruta* → permitir ubicación → tocar el destino → elegir correr o bicicleta → *Calcular ruta* → visualizar trazado, distancia y tiempo.
+
+Se añadieron pruebas unitarias para los perfiles peatonal y bicicleta, el orden de las coordenadas, respuestas sin ruta, construcción de la petición Ktor y transiciones principales de `RoutePlannerViewModel`.
 
 ## Bono: mapa distinto a Google Maps
 
@@ -115,7 +126,7 @@ Todos los permisos peligrosos se piden en tiempo de ejecución, en el momento en
 | Permiso | Tipo | Dónde se usa |
 | --- | --- | --- |
 | `INTERNET`, `ACCESS_NETWORK_STATE` | Normal | Firebase, cuadros del mapa y rutas |
-| `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` | Peligroso, en tiempo de ejecución | Botón de ubicación del mapa de riesgos |
+| `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` | Peligroso, en tiempo de ejecución | Mapa de riesgos, ubicación del reporte y origen de la planeación de ruta |
 | `CAMERA` | Peligroso, en tiempo de ejecución | Tomar foto en Reportar riesgo |
 
 La cámara se declara con `uses-feature android:required="false"`, para que la app se pueda instalar en dispositivos sin cámara (en ese caso se usa la galería).
@@ -129,6 +140,7 @@ La cámara se declara con `uses-feature android:required="false"`, para que la a
 | `org.osmdroid:osmdroid-android` | 6.1.20 | Mapa de OpenStreetMap |
 | `com.google.android.gms:play-services-location` | 21.3.0 | Ubicación actual |
 | `com.google.accompanist:accompanist-permissions` | 0.37.3 | Permisos en tiempo de ejecución desde Compose |
+| Ktor Client (`core`, `okhttp`, `content-negotiation`, `kotlinx-json`) | 3.6.0 | Peticiones HTTPS y decodificación de respuestas de OSRM |
 
 ## Qué sigue siendo simulado
 
@@ -164,4 +176,4 @@ Capturas tomadas en el emulador (Pixel 9), tema claro.
 
 ### Sensores y rutas
 
-`[Pendiente: captura de la alerta disparada por los sensores (assets/e2-sensores.png) y de la ruta entre dos puntos (assets/e2-ruta.png)]`
+`[Pendiente: captura de la alerta disparada por los sensores (assets/e2-sensores.png).]`
