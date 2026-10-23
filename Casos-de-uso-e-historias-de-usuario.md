@@ -6,36 +6,26 @@
 
 ![Diagrama de casos de uso de la Entrega 1](assets/diagrama-casos-de-uso.png)
 
-### Entrega 2: alcance mono-usuario implementado
+### Entrega 2: casos de uso implementados
 
-```mermaid
-flowchart LR
-    corredor["Corredor o ciclista"]
-    guardian["Guardián de prueba"]
-    sensores["Acelerómetro y giroscopio"]
-    firebase["Firebase Auth"]
-    gps["Ubicación del teléfono"]
-    camara["Cámara o galería"]
-    rutas["OSRM"]
+![Diagrama de casos de uso de la Entrega 2](assets/e2-casos-de-uso.png)
 
-    corredor --> acceso(["Registrarse e iniciar sesión"])
-    corredor --> recorrido(["Iniciar recorrido"])
-    corredor --> cancelar(["Cancelar alerta en 30 s"])
-    corredor --> mapa(["Consultar mapa de riesgos"])
-    corredor --> reporte(["Reportar riesgo con foto"])
-    corredor --> planear(["Planear ruta entre dos puntos"])
-    guardian -. datos simulados .-> recorrido
-    sensores --> detectar(["Detectar caída o inactividad"])
-    detectar --> cancelar
-    acceso --> firebase
-    mapa --> gps
-    reporte --> gps
-    reporte --> camara
-    planear --> gps
-    planear --> rutas
-```
+El diagrama mantiene la notación de la Entrega 1 y muestra lo que hace la aplicación al cierre de la Entrega 2. Se agregaron los casos que aparecieron al implementar: registrarse, iniciar sesión, recuperar contraseña y cerrar sesión (antes "Autenticarse"), planear ruta entre dos puntos y obtener ubicación actual. Cada caso tiene un identificador (CU-01 a CU-18) y a la derecha aparecen como actores secundarios los sistemas externos que usa cada uno. Los casos con **borde punteado** se muestran con datos de prueba porque necesitan comunicar dos cuentas.
 
-El primer diagrama recoge el producto completo. El segundo separa lo que ya funciona con hardware y servicios reales de lo que todavía se muestra con datos de prueba. El aviso a guardianes no se envía a otro teléfono en esta entrega.
+| Caso de uso | Implementación en la Entrega 2 | Estado |
+| --- | --- | --- |
+| CU-01 a CU-04: Registrarse, Iniciar sesión, Recuperar contraseña, Cerrar sesión | Firebase Authentication: `createUserWithEmailAndPassword`, `signInWithEmailAndPassword`, `sendPasswordResetEmail` y `signOut`. La sesión se mantiene al reabrir la app. | Real |
+| CU-07 Iniciar recorrido | Preparar recorrido → Recorrido activo. Al iniciar se encienden el acelerómetro y el giroscopio. Tiempo y distancia son simulados. | Real (sensores) |
+| CU-09 Detectar caída/inactividad | `IncidentDetector`: caída (impacto + giro brusco en menos de 1 s) o 60 s sin movimiento. | Real |
+| CU-10 Cancelar alerta en 30 segundos | Cuenta regresiva; si se cancela, el recorrido sigue y los sensores vuelven a escuchar. | Real |
+| CU-11 Enviar alerta a guardianes | Si la cuenta llega a cero se registra el incidente y se muestra un aviso simulado. | Datos de prueba |
+| CU-08 Planear ruta entre dos puntos | Origen por GPS, destino tocando el mapa; ruta a pie o en bicicleta calculada con OSRM y dibujada sobre el mapa. | Real |
+| CU-12 Consultar mapa de riesgo | Mapa de OpenStreetMap con MapTiler, zonas en coordenadas reales; si hay permiso, también muestra la posición del usuario. | Real |
+| CU-13 Reportar zona de riesgo | Categoría, descripción, ubicación y foto obligatoria; el pin queda en la posición real. | Real |
+| CU-14 Obtener ubicación actual (GPS) | `FusedLocationProviderClient` + `Geocoder`, con el permiso pedido con Accompanist. | Real |
+| CU-15 Adjuntar evidencia (cámara o galería) | Cámara con `TakePicture` + `FileProvider`, galería con `PickVisualMedia`; la foto se guarda en el almacenamiento interno. | Real |
+| CU-16 Consultar historial de recorridos | Lista de los recorridos finalizados en la sesión y ejemplos. | Real (datos locales) |
+| CU-05, CU-06, CU-17, CU-18: Invitar guardianes, Aceptar invitación, Ver ubicación en tiempo real, Recibir alerta | `MockGuardianRepository` y `MockGuardianTrackingRepository`. | Datos de prueba |
 
 ## Actores
 

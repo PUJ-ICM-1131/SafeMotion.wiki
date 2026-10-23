@@ -6,45 +6,60 @@
 
 ![Diagrama de clases del dominio](assets/diagrama-clases.jpeg)
 
-### Entrega 2: clases conectadas a servicios reales
+### Entrega 2: clases implementadas en la aplicación
 
-```mermaid
-classDiagram
-    class AuthRepository {
-        <<interface>>
-    }
-    class FirebaseAuthRepository
-    class AuthViewModel
-    AuthRepository <|.. FirebaseAuthRepository
-    AuthViewModel --> AuthRepository
+El diagrama de la Entrega 1 describe el dominio del problema. En la Entrega 2 ese modelo se convirtió en código Kotlin con la arquitectura **Pantalla (Compose) → ViewModel → Repositorio → servicio** (Firebase, sensores, GPS, cámara u OSRM). Para que se pueda leer, el modelo se divide en cinco diagramas, uno por módulo de la app.
 
-    class RunSensorMonitor {
-        <<interface>>
-    }
-    class AndroidRunSensorMonitor
-    class IncidentDetector
-    class RunViewModel
-    RunSensorMonitor <|.. AndroidRunSensorMonitor
-    AndroidRunSensorMonitor --> IncidentDetector
-    RunViewModel --> RunSensorMonitor
+**Convenciones:** se usa la misma notación del diagrama de la Entrega 1. `«E»` marca un `enum class`, `«interface»` un contrato que la app implementa y `«object»` un *singleton* de Kotlin. Las clases que empiezan por `Mock` siguen con datos de prueba porque la app aún es mono-usuario. Las fuentes de los diagramas (PlantUML) están en `assets/uml/` para poder editarlos.
 
-    class LocationRepository
-    class EvidencePhotoStorage
-    class RiskMapViewModel
-    class ReportRiskViewModel
-    RiskMapViewModel --> LocationRepository
-    ReportRiskViewModel --> LocationRepository
-    ReportRiskViewModel --> EvidencePhotoStorage
+#### 1. Autenticación (Firebase Authentication)
 
-    class RoutePlannerViewModel
-    class OsrmRouteRepository
-    class KtorOsrmRouteService
-    RoutePlannerViewModel --> LocationRepository
-    RoutePlannerViewModel --> OsrmRouteRepository
-    OsrmRouteRepository --> KtorOsrmRouteService
-```
+![Diagrama de clases de autenticación](assets/e2-clases-1-autenticacion.png)
 
-El modelo original describe el problema completo. Este segundo diagrama muestra las clases que conectamos en la Entrega 2: Firebase, sensores, ubicación, fotos y rutas. Guardianes, alertas recibidas y sesiones compartidas conservan repositorios de prueba.
+`FirebaseAuthRepository` traduce las excepciones de Firebase a `AuthFailure` (o `null` si la operación salió bien), así el ViewModel no depende de Firebase. `currentUser` también lo leen `HomeViewModel` y `MockRiskRepository` para mostrar el nombre y firmar los reportes.
+
+#### 2. Recorrido y sensores (acelerómetro y giroscopio)
+
+![Diagrama de clases del recorrido y los sensores](assets/e2-clases-2-recorrido-sensores.png)
+
+`AndroidRunSensorMonitor` registra los dos sensores en el `SensorManager` solo mientras el recorrido está activo y le pasa cada lectura a `IncidentDetector`. Cuando el detector reconoce una caída (impacto + giro brusco en menos de 1 s) o inactividad (60 s sin movimiento), emite un `IncidentType` y `RunViewModel` abre la alerta con la cuenta regresiva de 30 s. El tiempo y la distancia del recorrido siguen saliendo de `MockRunRepository`.
+
+#### 3. Mapa, ubicación, cámara y galería
+
+![Diagrama de clases de mapa, ubicación, cámara y galería](assets/e2-clases-3-mapa-ubicacion-camara.png)
+
+- **Ubicación:** `LocationRepository` usa `FusedLocationProviderClient` para la posición y `Geocoder` para convertirla en una dirección (geocodificación inversa).
+- **Cámara y galería:** `EvidencePhotoStorage` crea el archivo en `filesDir/evidence`, entrega una `Uri` de `FileProvider` a la cámara y copia ahí la foto elegida en la galería.
+- **Mapa:** `RiskOsmMap` es el composable que envuelve el `MapView` de osmdroid con los cuadros de MapTiler. Lo reutilizan el mapa de riesgos y el planeador de rutas.
+- **Permisos:** las pantallas los piden con Accompanist antes de llamar a los ViewModels.
+
+#### 4. Rutas entre dos puntos (OSRM)
+
+![Diagrama de clases de rutas entre dos puntos](assets/e2-clases-4-rutas.png)
+
+El origen es la ubicación real del usuario (`LocationRepository`) y el destino se elige tocando el mapa. `KtorOsrmRouteService` llama al servidor OSRM de OpenStreetMap con el perfil a pie o en bicicleta; `OsrmRouteRepository` convierte la respuesta JSON en un `PlannedRoute`, que el mapa dibuja como `Polyline`.
+
+#### 5. Guardianes, monitoreo e historial (datos de prueba)
+
+![Diagrama de clases de guardianes, monitoreo e historial](assets/e2-clases-5-guardianes.png)
+
+Estas funciones necesitan comunicar dos cuentas (corredor y guardián), así que se dejaron con repositorios en memoria hasta la entrega multi-usuario.
+
+#### De la Entrega 1 a la Entrega 2
+
+| Entrega 1 (dominio) | Entrega 2 (código) | Estado |
+| --- | --- | --- |
+| `Usuario` | `AppUser` + `AuthRepository` / `FirebaseAuthRepository` | Real (Firebase Auth) |
+| `Corredor` | El usuario autenticado (`FirebaseAuthRepository.currentUser`) | Real |
+| `Guardian`, `Invitacion` | `Guardian`, `Contact`, `ReceivedInvitation`, `InvitationStatus` | Datos de prueba |
+| `Recorrido` | `RunSession` (en curso) y `CompletedRun` (finalizado) | Tiempo y distancia simulados |
+| `Ubicacion` | `MapPoint` + `LocationRepository` | Real (GPS y Geocoder) |
+| `LecturaSensor` | Las lecturas no se guardan: `AndroidRunSensorMonitor` las procesa al vuelo en `IncidentDetector` | Real (acelerómetro y giroscopio) |
+| `Incidente` | `IncidentType` y `ConfirmedIncident` | Real (detección por sensores) |
+| `Alerta` | `ReceivedAlert` | Datos de prueba |
+| `ZonaRiesgo` | `RiskZone` con `latitude` y `longitude` | Coordenadas reales; zonas de otros usuarios de prueba |
+| `Evidencia` | `RiskEvidence` con `photoPath` + `EvidencePhotoStorage` | Real (cámara, galería y almacenamiento interno) |
+| *(nueva)* | `PlannedRoute`, `RouteRepository`, `OsrmRouteService` | Real (OSRM) |
 
 El modelo de la Entrega 1 representa las entidades principales del problema y sus relaciones, independientemente de la tecnología utilizada para implementar la aplicación.
 

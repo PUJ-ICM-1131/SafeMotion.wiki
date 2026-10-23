@@ -1,0 +1,87 @@
+@startuml
+!include estilo.iuml
+skinparam nodesep 100
+
+class GuardiansViewModel {
+  +refresh()
+  +toggleContact(contactId: String)
+  +sendInvitations(): Boolean
+}
+class InvitationsViewModel {
+  +refresh()
+  +respond(invitationId: String): Boolean
+  +undoResponse()
+}
+class MonitoringViewModel {
+  +selectSession(sessionId: String)
+}
+class ReceivedAlertViewModel {
+  +selectAlert(alertId: String)
+}
+class "«object» MockGuardianRepository" as MockGuardianRepository {
+  +guardians: StateFlow<List<Guardian>>
+  +receivedInvitations: StateFlow<List<ReceivedInvitation>>
+  +invite(contacts: List<Contact>)
+  +respond(invitationId: String)
+}
+class "«object» MockGuardianTrackingRepository" as MockGuardianTrackingRepository {
+  +sessions: List<MonitoredSession>
+  +alerts: List<ReceivedAlert>
+  +findSession(id: String): MonitoredSession
+  +findAlert(id: String): ReceivedAlert
+}
+class Guardian {
+  -id: String
+  -name: String
+  -phone: String
+  -status: InvitationStatus
+}
+class Contact {
+  -id: String
+  -name: String
+  -phone: String
+}
+class ReceivedInvitation {
+  -id: String
+  -runnerName: String
+  -activity: ActivityType
+  -sentAt: String
+}
+class MonitoredSession {
+  -id: String
+  -runnerName: String
+  -status: TrackingStatus
+  -distanceKm: Double
+  -location: String
+}
+class ReceivedAlert {
+  -id: String
+  -sessionId: String
+  -incidentType: IncidentType
+  -occurredAtMillis: Long
+  -lastLocation: String
+}
+class "«E» InvitationStatus" as InvitationStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+class "«E» TrackingStatus" as TrackingStatus {
+  ACTIVE
+  INTERRUPTED
+  FINISHED
+}
+
+GuardiansViewModel -down-> "1<U+2003><U+2003>" MockGuardianRepository : usa<U+2003>
+InvitationsViewModel -down-> "1<U+2003><U+2003>" MockGuardianRepository : usa<U+2003>
+MonitoringViewModel -down-> "1<U+2003><U+2003>" MockGuardianTrackingRepository : usa<U+2003>
+ReceivedAlertViewModel -down-> "1<U+2003><U+2003>" MockGuardianTrackingRepository : usa<U+2003>
+MockGuardianRepository o-down- "0..*<U+2003><U+2003>" Guardian
+MockGuardianRepository o-down- "0..*<U+2003><U+2003>" ReceivedInvitation
+MockGuardianRepository .down.> Contact : invita<U+2003>
+Guardian -down-> "1<U+2003><U+2003>" InvitationStatus
+MockGuardianTrackingRepository o-down- "0..*<U+2003><U+2003>" MonitoredSession
+MockGuardianTrackingRepository o-down- "0..*<U+2003><U+2003>" ReceivedAlert
+ReceivedAlert -right-> "1<U+2003><U+2003>" MonitoredSession : pertenece a<U+2003>
+MonitoredSession -down-> "1<U+2003><U+2003>" TrackingStatus
+@enduml

@@ -1,0 +1,74 @@
+@startuml
+!include estilo.iuml
+skinparam nodesep 150
+
+class RoutePlannerViewModel {
+  -routeRepository: RouteRepository
+  {field} -currentLocation: suspend () -> MapPoint
+  +uiState: StateFlow<RoutePlannerUiState>
+  +selectProfile(profile: RouteProfile)
+  +loadCurrentLocation()
+  +selectDestination(destination: MapPoint)
+  +calculateRoute()
+}
+class RoutePlannerUiState {
+  -profile: RouteProfile
+  -origin: MapPoint
+  -destination: MapPoint
+  -route: PlannedRoute
+  -isCalculating: Boolean
+  -error: RoutePlannerError
+}
+class "«interface» RouteRepository" as RouteRepository {
+  +calculateRoute(origin: MapPoint, destination: MapPoint, profile: RouteProfile): Result<PlannedRoute>
+}
+class OsrmRouteRepository {
+  -service: OsrmRouteService
+}
+class "«interface» OsrmRouteService" as OsrmRouteService {
+  +getRoute(baseUrl: String, coordinatePath: String): OsrmResponseDto
+}
+class KtorOsrmRouteService {
+  -client: HttpClient
+}
+class OsrmResponseDto {
+  -code: String
+  -routes: List<OsrmRouteDto>
+}
+class OsrmRouteDto {
+  -distance: Double
+  -duration: Double
+  -geometry: OsrmGeometryDto
+}
+class PlannedRoute {
+  -points: List<MapPoint>
+  -distanceMeters: Double
+  -durationSeconds: Double
+  +distanceKilometers(): Double
+  +durationMinutes(): Int
+}
+class LocationRepository {
+  +currentLocation(): MapPoint
+}
+class "«E» RouteProfile" as RouteProfile {
+  FOOT
+  BIKE
+}
+class "«E» RouteFailure" as RouteFailure {
+  NETWORK
+  NO_ROUTE
+  INVALID_RESPONSE
+}
+
+RoutePlannerViewModel -right-> "1<U+2003><U+2003>" RoutePlannerUiState : expone<U+2003>\n<U+2003>
+RoutePlannerViewModel -down-> "1<U+2003><U+2003>" RouteRepository : calcula con<U+2003>
+RoutePlannerViewModel .left.> LocationRepository : origen<U+2003>\n<U+2003>
+OsrmRouteRepository .up.|> RouteRepository
+OsrmRouteRepository -down-> "1<U+2003><U+2003>" OsrmRouteService : consulta<U+2003>
+KtorOsrmRouteService .up.|> OsrmRouteService
+OsrmRouteService .right.> OsrmResponseDto : retorna<U+2003>\n<U+2003>
+OsrmResponseDto *-down- "0..*<U+2003><U+2003>" OsrmRouteDto
+OsrmRouteRepository .right.> PlannedRoute : convierte a<U+2003>\n<U+2003>
+OsrmRouteRepository .left.> RouteFailure : falla con<U+2003>\n<U+2003>
+RoutePlannerUiState -down-> "1<U+2003><U+2003>" RouteProfile
+@enduml

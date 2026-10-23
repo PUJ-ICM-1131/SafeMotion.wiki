@@ -1,0 +1,106 @@
+@startuml
+!include estilo.iuml
+
+class "«interface» SensorEventListener" as SensorEventListener {
+  +onSensorChanged(event: SensorEvent)
+  +onAccuracyChanged(sensor: Sensor, accuracy: Int)
+}
+class "«interface» RunSensorMonitor" as RunSensorMonitor {
+  +status: StateFlow<SensorStatus>
+  +incidents: Flow<IncidentType>
+  +start()
+  +stop()
+}
+class AndroidRunSensorMonitor {
+  -manager: SensorManager
+  -accelerometer: Sensor
+  -gyroscope: Sensor
+  -detector: IncidentDetector
+}
+class IncidentDetector {
+  -lastImpactNs: Long
+  -lastRotationNs: Long
+  -lastMovementNs: Long
+  +onAcceleration(x: Float, y: Float, z: Float, timeNs: Long): IncidentType
+  +onRotation(x: Float, y: Float, z: Float, timeNs: Long): IncidentType
+  +reset()
+}
+class SensorStatus {
+  -accelerometerAvailable: Boolean
+  -gyroscopeAvailable: Boolean
+  -monitoring: Boolean
+}
+class RunViewModel {
+  -sensorMonitor: RunSensorMonitor
+  +uiState: StateFlow<RunUiState>
+  +selectActivity(activity: RunActivityType)
+  +toggleGuardian(id: Int)
+  +startRun(): Boolean
+  +simulateIncident(type: IncidentType): Boolean
+  +cancelAlert(): Boolean
+  +returnToRun(): Boolean
+  +finishRun(): Boolean
+}
+class RunUiState {
+  -phase: RunPhase
+  -activity: RunActivityType
+  -selectedGuardianIds: Set<Int>
+  -session: RunSession
+  -sensorStatus: SensorStatus
+  -incidentType: IncidentType
+  -secondsToCancel: Int
+}
+class "«object» MockRunRepository" as MockRunRepository {
+  +activeRun: StateFlow<RunSession>
+  +completedRuns: StateFlow<List<CompletedRun>>
+  +startRun(activity: RunActivityType, guardianIds: Set<Int>): RunSession
+  +advanceOneSecond(): RunSession
+  +finishRun(): CompletedRun
+  +confirmIncident(type: IncidentType)
+}
+class RunSession {
+  -activity: RunActivityType
+  -guardianIds: Set<Int>
+  -elapsedSeconds: Int
+  -distanceKm: Double
+}
+class CompletedRun {
+  -activity: RunActivityType
+  -durationSeconds: Int
+  -distanceKm: Double
+  -guardianCount: Int
+  -completedAtMillis: Long
+}
+class ConfirmedIncident {
+  -type: IncidentType
+  -timeMillis: Long
+  -lastLocation: String
+}
+class "«E» IncidentType" as IncidentType {
+  FALL
+  INACTIVITY
+}
+class "«E» RunPhase" as RunPhase {
+  PREPARING
+  ACTIVE
+  ALERT
+}
+class "«E» RunActivityType" as RunActivityType {
+  RUNNING
+  CYCLING
+}
+
+RunViewModel -down-> "1<U+2003>" RunSensorMonitor : escucha<U+2003>
+RunViewModel -right-> "1<U+2003>" RunUiState : expone<U+2003>
+RunViewModel -down-> "1<U+2003>" MockRunRepository : usa<U+2003>
+AndroidRunSensorMonitor .up.|> RunSensorMonitor
+AndroidRunSensorMonitor .left.|> SensorEventListener
+AndroidRunSensorMonitor *-down- "1<U+2003>" IncidentDetector : analiza con<U+2003>
+RunSensorMonitor -right-> "1<U+2003>" SensorStatus : publica<U+2003>
+IncidentDetector .down.> IncidentType : detecta<U+2003>
+RunUiState -down-> "1<U+2003>" RunPhase
+RunUiState -down-> "1<U+2003>" RunActivityType
+MockRunRepository o-down- "0..1<U+2003>" RunSession : en curso<U+2003>
+MockRunRepository o-down- "0..*<U+2003>" CompletedRun : finalizados<U+2003>
+MockRunRepository o-down- "0..*<U+2003>" ConfirmedIncident : registra<U+2003>
+@enduml

@@ -1,0 +1,20 @@
+skinparam monochrome true
+skinparam shadowing false
+skinparam linetype ortho
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam classAttributeIconSize 0
+skinparam classFontStyle bold
+skinparam roundCorner 0
+skinparam nodesep 70
+skinparam ranksep 80
+skinparam class {
+  BackgroundColor white
+  BorderColor black
+  ArrowColor black
+  BorderThickness 1
+}
+skinparam stereotypeFontStyle plain
+hide circle
+hide empty members

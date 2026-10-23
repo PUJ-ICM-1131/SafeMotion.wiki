@@ -1,0 +1,74 @@
+@startuml
+!include estilo.iuml
+skinparam nodesep 150
+skinparam ranksep 110
+
+class RiskMapViewModel {
+  +uiState: StateFlow<RiskMapUiState>
+  +selectZone(zoneId: String)
+  +confirmZone(zoneId: String)
+  +loadUserLocation(repository: LocationRepository)
+  +onLocationDenied()
+}
+class ReportRiskViewModel {
+  +uiState: StateFlow<ReportRiskUiState>
+  +useCurrentLocation(repository: LocationRepository)
+  +prepareCameraPhoto(storage: EvidencePhotoStorage): Uri
+  +onCameraResult(success: Boolean, storage: EvidencePhotoStorage)
+  +importFromGallery(uri: Uri, storage: EvidencePhotoStorage)
+  +submit(): Boolean
+}
+class LocationRepository {
+  -client: FusedLocationProviderClient
+  +currentLocation(): MapPoint
+  +addressFor(point: MapPoint): String
+}
+class EvidencePhotoStorage {
+  -folder: File
+  +newPhotoFile(): File
+  +uriFor(file: File): Uri
+  +copyFromGallery(source: Uri): File
+  +delete(path: String)
+}
+class "«object» MockRiskRepository" as MockRiskRepository {
+  +zones: StateFlow<List<RiskZone>>
+  +addReport(category, description, place, latitude, longitude, photoPath): RiskZone
+  +confirm(zoneId: String)
+}
+class RiskZone {
+  -id: String
+  -category: RiskCategory
+  -place: String
+  -description: String
+  -reporter: String
+  -confirmations: Int
+  -latitude: Double
+  -longitude: Double
+}
+class RiskEvidence {
+  -id: String
+  -capturedAt: String
+  -photoPath: String
+}
+class MapPoint {
+  -latitude: Double
+  -longitude: Double
+}
+class "«E» RiskCategory" as RiskCategory {
+  LIGHTING
+  INSECURITY
+  BAD_ROAD
+  HEAVY_TRAFFIC
+}
+
+RiskMapViewModel .right.> LocationRepository : pide ubicación<U+2003>
+LocationRepository <.right. ReportRiskViewModel : pide ubicación<U+2003>
+LocationRepository .up.> MapPoint : retorna<U+2003>
+LocationRepository -[hidden]down- MockRiskRepository
+RiskMapViewModel -down-> "1<U+2003>" MockRiskRepository : consulta<U+2003>
+ReportRiskViewModel -down-> "1<U+2003>" MockRiskRepository : agrega reporte<U+2003>
+ReportRiskViewModel .down.> EvidencePhotoStorage : guarda foto<U+2003>
+MockRiskRepository o-down- "0..*<U+2003>" RiskZone
+RiskZone *-down- "1..*<U+2003>" RiskEvidence : contiene<U+2003>
+RiskZone -right-> "1<U+2003>" RiskCategory
+@enduml
