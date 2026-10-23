@@ -82,9 +82,11 @@ El mapa de riesgos (HU-09) dejó de ser una imagen y ahora es un mapa real de Bo
 | En el mapa | Un marcador muestra la posición del usuario y el mapa se mueve hacia ella |
 | Errores | Si se niega el permiso o no hay ubicación, se muestra un aviso (`LocationNotice`) y el mapa queda centrado en Bogotá |
 
-**Ubicación del reporte:** en Reportar riesgo, el botón *Usar mi ubicación actual* toma las coordenadas del GPS y las convierte en una dirección con `Geocoder` (geocodificación inversa). La zona reportada aparece en el mapa en esa posición. Si el Geocoder no encuentra una dirección, se muestran las coordenadas.
+
 
 El estado (`RiskMapUiState`) guarda `userLocation`, `isLocating` y `locationUnavailable`; `RiskMapViewModel` pide la ubicación en una corrutina y la pantalla solo dibuja el resultado.
+
+**Ubicación del reporte:** en Reportar riesgo, el botón *Usar mi ubicación actual* toma las coordenadas del GPS y las convierte en una dirección con `Geocoder` (geocodificación inversa). La zona reportada aparece en el mapa en esa posición. Si el Geocoder no encuentra una dirección, se muestran las coordenadas.
 
 > Para probar en el emulador: *Extended controls → Location* y fijar un punto en Bogotá.
 
