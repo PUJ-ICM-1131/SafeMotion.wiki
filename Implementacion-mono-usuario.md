@@ -136,14 +136,27 @@ La cámara se declara con `uses-feature android:required="false"`, para que la a
 
 ## Capturas
 
-`[Agregar capturas del emulador]`
+Capturas tomadas en el emulador (Pixel 9), tema claro.
 
-| Archivo sugerido | Qué muestra |
-| --- | --- |
-| `assets/e2-login.png` | Inicio de sesión con Firebase |
-| `assets/e2-mapa-real.png` | Mapa de Bogotá con los pines por categoría |
-| `assets/e2-mapa-ubicacion.png` | Ubicación del usuario en el mapa |
-| `assets/e2-reporte-foto.png` | Reporte con la foto tomada o elegida |
-| `assets/e2-detalle-foto.png` | Detalle de la zona con la foto real |
-| `assets/e2-sensores.png` | Alerta disparada por los sensores |
-| `assets/e2-ruta.png` | Ruta entre dos puntos |
+### Autenticación, mapa y ubicación
+
+<table>
+<tr>
+<td><img src="assets/e2-login.png" width="200"/><br><sub>Inicio de sesión con Firebase Authentication.</sub></td>
+<td><img src="assets/e2-mapa-real.png" width="200"/><br><sub>Mapa de Bogotá con MapTiler y los pines de cada categoría en coordenadas reales.</sub></td>
+<td><img src="assets/e2-mapa-ubicacion.png" width="200"/><br><sub>Ubicación actual del usuario (punto azul) obtenida con FusedLocationProvider.</sub></td>
+</tr>
+</table>
+
+### Evidencia con cámara y galería
+
+<table>
+<tr>
+<td><img src="assets/e2-reporte-foto.png" width="200"/><br><sub>Reporte con la foto tomada con la cámara o elegida de la galería.</sub></td>
+<td><img src="assets/e2-detalle-foto.png" width="200"/><br><sub>Detalle de la zona con la foto guardada en el almacenamiento interno.</sub></td>
+</tr>
+</table>
+
+### Sensores y rutas
+
+`[Pendiente: captura de la alerta disparada por los sensores (assets/e2-sensores.png) y de la ruta entre dos puntos (assets/e2-ruta.png)]`
