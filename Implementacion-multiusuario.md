@@ -8,19 +8,47 @@ La implementación de la Entrega 2 (autenticación, cámara, galería, sensores,
 
 | Requisito | Implementación | Responsable | Estado |
 | --- | --- | --- | --- |
-| Base de datos dinámica y múltiples usuarios | Cloud Firestore: perfiles, invitaciones entre cuentas, sesiones y alertas, con reglas de seguridad | Juan Diego Ariza | `[completar]` |
+| Base de datos dinámica y múltiples usuarios | Cloud Firestore: perfiles, invitaciones entre cuentas, sesiones y alertas, con reglas de seguridad | Juan Diego Ariza | Completo |
 | Seguimiento en tiempo real (corredor) | Sesión en `sessions/{id}`, posición con `requestLocationUpdates`, distancia real y trazado en `points` | Diego Alejandro Mendoza | Completo |
-| Seguimiento en tiempo real (guardián) | Monitoreo en vivo de la sesión sobre el mapa de OpenStreetMap y alerta recibida desde `alerts` | Juan Diego Ariza | `[completar]` |
+| Seguimiento en tiempo real (guardián) | Monitoreo en vivo de la sesión sobre el mapa de OpenStreetMap y alerta recibida desde `alerts` | Juan Diego Ariza | Completo |
 | Notificaciones | Documento en `alerts`, canal de notificaciones y permiso `POST_NOTIFICATIONS` | Sebastián Peralta | `[completar]` |
 | Servicios externos (REST) | OSRM para rutas entre dos puntos | Samuel Giraldo | Completo (Entrega 2) |
 | Acceso a hardware | Cámara, galería, almacenamiento interno, contactos, acelerómetro, giroscopio y GPS | Todo el equipo | `[completar]` |
 
 ## Base de datos y múltiples usuarios
 
-`[Pendiente: Juan Diego Ariza]`
+Safe Motion usa **Cloud Firestore** como base de datos en la nube. Cada persona tiene su propia cuenta de Firebase Authentication y los datos que comparten (invitaciones, recorridos y alertas) se escuchan **en tiempo real** con `snapshots()`: cuando un teléfono escribe, el otro recibe el cambio sin recargar.
 
-- Colecciones `users` e `invitations` y cómo se relacionan dos cuentas por el teléfono.
-- Reglas de seguridad (`firestore.rules`).
+### Colecciones
+
+| Colección | Qué guarda | Quién escribe | Quién lee |
+| --- | --- | --- | --- |
+| `users/{uid}` | Perfil: `name`, `email`, `phone`, `phoneKey` | El dueño de la cuenta | Cualquier usuario autenticado (para encontrar contactos por teléfono) |
+| `invitations/{id}` | `fromUid`, `fromName`, `fromPhone`, `toUid`, `toName`, `toPhone`, `status`, `createdAt`, `respondedAt` | Quien invita la crea; quien la recibe la responde | Solo quien la envía y quien la recibe |
+| `sessions/{id}` | Recorrido en tiempo real del corredor | El corredor | El corredor y sus guardianes |
+| `sessions/{id}/points/{p}` | Trazado del recorrido | El corredor | El corredor y sus guardianes |
+| `alerts/{id}` | Alerta de caída o inactividad | El corredor | El corredor y sus guardianes |
+
+### Cómo se relacionan dos cuentas
+
+1. **Registro:** además de crear la cuenta en Firebase Authentication, `FirebaseAuthRepository.register()` guarda el perfil en `users/{uid}` con el teléfono y su `phoneKey`: los últimos 10 dígitos sin espacios, guiones ni indicativo `+57`, para que `+57 300 111 2233` y `3001112233` sean el mismo número.
+2. **Contactos del teléfono:** en **Guardianes → Invitar**, la app pide el permiso `READ_CONTACTS` con Accompanist y `ContactsRepository` lee los contactos con número usando el `ContentResolver` de `ContactsContract`.
+3. **Invitar:** por cada contacto elegido, `FirestoreGuardianRepository.invite()` busca en `users` un perfil con el mismo `phoneKey`. Si lo encuentra, crea un documento en `invitations` con `status: "PENDING"`; si el contacto no tiene cuenta, se le avisa al usuario. Una invitación rechazada se puede volver a enviar.
+4. **Responder:** el invitado ve sus invitaciones pendientes en **Invitaciones recibidas** (consulta en vivo por `toUid` y `status`) y las acepta o rechaza con `respond()`, que cambia `status` a `ACCEPTED` o `REJECTED`.
+5. **Guardianes:** la pantalla Guardianes del que invitó escucha sus invitaciones por `fromUid` y ve el estado cambiar en tiempo real. Las aceptadas son los guardianes que puede elegir al iniciar un recorrido.
+
+Las consultas no usan `orderBy`, para no necesitar índices compuestos en Firestore: las listas se ordenan en el código.
+
+### Reglas de seguridad
+
+Las reglas están en `firestore.rules` y se publican en la consola de Firebase. Todas exigen un usuario autenticado y, además:
+
+- **`users`:** cualquiera puede leer un perfil, pero solo el dueño lo puede escribir.
+- **`invitations`:** solo la ven quien la envía y quien la recibe. Solo se puede crear con `fromUid` igual al usuario y en estado `PENDING`. Quien la envía solo puede cambiar `status` y `createdAt` (para reenviarla); quien la recibe solo `status` y `respondedAt` (para responderla).
+- **`sessions` y `points`:** los lee el corredor y los uid que están en `guardianUids`; solo el corredor (`runnerUid`) los crea y actualiza.
+- **`alerts`:** las crea el corredor y las leen él y sus guardianes.
+
+Así, aunque todos los datos están en la misma base, un usuario no puede ver los recorridos de personas que no lo eligieron como guardián.
 
 ## Seguimiento en tiempo real: lado del corredor
 
@@ -143,7 +171,32 @@ Las pruebas de `RunViewModelTest` usan versiones falsas del GPS y de Firestore. 
 
 ## Seguimiento en tiempo real: lado del guardián
 
-`[Pendiente: Juan Diego Ariza]`
+El guardián no tiene que recargar nada: la pantalla **Sesión que acompaño** escucha en vivo la sesión que escribe el corredor.
+
+| Elemento | Implementación |
+| --- | --- |
+| Repositorio | `FirestoreGuardianTrackingRepository`, con las constantes `SESSIONS`, `POINTS` y `ALERTS` que comparte con el lado del corredor |
+| Sesiones que acompaña | `monitoredSessions()` consulta `sessions` con `whereArrayContains("guardianUids", uid)` |
+| Sesión en vivo | `session(id)` combina con `combine` dos `snapshots()`: el documento de la sesión y su subcolección `points`, ordenada por `at` en el código |
+| Cuál mostrar | `MonitoringViewModel` muestra la sesión en curso; si no hay ninguna, la última que terminó. Con `flatMapLatest` cambia de sesión sin dejar escuchas abiertas |
+| Mapa | El mismo `RiskOsmMap` de OpenStreetMap y MapTiler: dibuja el trazado con una `Polyline` y la última posición del corredor |
+| Datos | Nombre, actividad, estado, tiempo, distancia y "Última actualización hace X segundos" |
+| Dirección | La última posición se convierte en dirección con el `Geocoder` de `LocationRepository`, como máximo cada 30 s para no saturarlo |
+| Interrumpida | Si la sesión sigue `ACTIVE` pero `updatedAt` tiene más de 2 minutos, se muestra **Interrumpida** en rojo: el teléfono del corredor dejó de publicar (sin señal, sin batería o app cerrada) |
+| Llamar | El botón **Llamar a…** abre el marcador con el teléfono del corredor (`ACTION_DIAL`), sin iniciar la llamada |
+
+### Alerta recibida
+
+`ReceivedAlertViewModel` escucha la colección `alerts` con `whereArrayContains("guardianUids", uid)`, así que una alerta aparece en el teléfono del guardián en cuanto el corredor la confirma. La pantalla muestra el tipo de incidente (posible caída o inactividad), la hora, la dirección de la ubicación y si el recorrido sigue en curso, con un acceso al monitoreo de esa sesión. Inicio también muestra cuántas alertas tiene el guardián.
+
+### Capturas
+
+<table>
+<tr>
+<td><img src="assets/e3-invitaciones.png" width="200"/><br><sub>Invitación recibida de otra cuenta, lista para aceptar.</sub></td>
+<td><img src="assets/e3-guardian-siguiendo.png" width="200"/><br><sub>Guardián siguiendo el recorrido en vivo, con el trazado y la dirección.</sub></td>
+</tr>
+</table>
 
 ## Notificaciones
 
