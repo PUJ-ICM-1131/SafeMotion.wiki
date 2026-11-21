@@ -4,7 +4,7 @@
 
 ### Entrega 1: modelo del dominio
 
-![Diagrama de clases del dominio](assets/diagrama-clases.jpeg)
+[![Diagrama de clases del dominio](assets/diagrama-clases.jpeg)](assets/diagrama-clases.jpeg)
 
 ### Entrega 2: clases implementadas en la aplicación
 
@@ -14,19 +14,19 @@ El diagrama de la Entrega 1 describe el dominio del problema. En la Entrega 2 es
 
 #### 1. Autenticación (Firebase Authentication)
 
-![Diagrama de clases de autenticación](assets/e2-clases-1-autenticacion.png)
+[![Diagrama de clases de autenticación](assets/e2-clases-1-autenticacion.png)](assets/e2-clases-1-autenticacion.png)
 
 `FirebaseAuthRepository` traduce las excepciones de Firebase a `AuthFailure` (o `null` si la operación salió bien), así el ViewModel no depende de Firebase. `currentUser` también lo leen `HomeViewModel` y `MockRiskRepository` para mostrar el nombre y firmar los reportes.
 
 #### 2. Recorrido y sensores (acelerómetro y giroscopio)
 
-![Diagrama de clases del recorrido y los sensores](assets/e2-clases-2-recorrido-sensores.png)
+[![Diagrama de clases del recorrido y los sensores](assets/e2-clases-2-recorrido-sensores.png)](assets/e2-clases-2-recorrido-sensores.png)
 
 `AndroidRunSensorMonitor` registra los dos sensores en el `SensorManager` solo mientras el recorrido está activo y le pasa cada lectura a `IncidentDetector`. Cuando el detector reconoce una caída (impacto + giro brusco en menos de 1 s) o inactividad (60 s sin movimiento), emite un `IncidentType` y `RunViewModel` abre la alerta con la cuenta regresiva de 30 s. El tiempo y la distancia del recorrido siguen saliendo de `MockRunRepository`.
 
 #### 3. Mapa, ubicación, cámara y galería
 
-![Diagrama de clases de mapa, ubicación, cámara y galería](assets/e2-clases-3-mapa-ubicacion-camara.png)
+[![Diagrama de clases de mapa, ubicación, cámara y galería](assets/e2-clases-3-mapa-ubicacion-camara.png)](assets/e2-clases-3-mapa-ubicacion-camara.png)
 
 - **Ubicación:** `LocationRepository` usa `FusedLocationProviderClient` para la posición y `Geocoder` para convertirla en una dirección (geocodificación inversa).
 - **Cámara y galería:** `EvidencePhotoStorage` crea el archivo en `filesDir/evidence`, entrega una `Uri` de `FileProvider` a la cámara y copia ahí la foto elegida en la galería.
@@ -35,13 +35,13 @@ El diagrama de la Entrega 1 describe el dominio del problema. En la Entrega 2 es
 
 #### 4. Rutas entre dos puntos (OSRM)
 
-![Diagrama de clases de rutas entre dos puntos](assets/e2-clases-4-rutas.png)
+[![Diagrama de clases de rutas entre dos puntos](assets/e2-clases-4-rutas.png)](assets/e2-clases-4-rutas.png)
 
 El origen es la ubicación real del usuario (`LocationRepository`) y el destino se elige tocando el mapa. `KtorOsrmRouteService` llama al servidor OSRM de OpenStreetMap con el perfil a pie o en bicicleta; `OsrmRouteRepository` convierte la respuesta JSON en un `PlannedRoute`, que el mapa dibuja como `Polyline`.
 
 #### 5. Guardianes, monitoreo e historial (datos de prueba)
 
-![Diagrama de clases de guardianes, monitoreo e historial](assets/e2-clases-5-guardianes.png)
+[![Diagrama de clases de guardianes, monitoreo e historial](assets/e2-clases-5-guardianes.png)](assets/e2-clases-5-guardianes.png)
 
 Estas funciones necesitan comunicar dos cuentas (corredor y guardián), así que se dejaron con repositorios en memoria hasta la entrega multi-usuario.
 
@@ -67,13 +67,13 @@ En la Entrega 3 cambian tres de los cinco módulos: la autenticación guarda un 
 
 #### 1. Autenticación con perfil en Firestore
 
-![Diagrama de clases de autenticación de la Entrega 3](assets/e3-clases-1-autenticacion.png)
+[![Diagrama de clases de autenticación de la Entrega 3](assets/e3-clases-1-autenticacion.png)](assets/e3-clases-1-autenticacion.png)
 
 `AppUser` ahora tiene el `uid` de la cuenta y `register()` recibe el teléfono. Al registrarse, `FirebaseAuthRepository` guarda el perfil en `users/{uid}` con el teléfono y su `phoneKey`, para que otras cuentas puedan encontrar al usuario desde sus contactos.
 
 #### 2. Recorrido, sensores y seguimiento en tiempo real
 
-![Diagrama de clases del recorrido, los sensores y el seguimiento](assets/e3-clases-2-recorrido-seguimiento.png)
+[![Diagrama de clases del recorrido, los sensores y el seguimiento](assets/e3-clases-2-recorrido-seguimiento.png)](assets/e3-clases-2-recorrido-seguimiento.png)
 
 `RunViewModel` recibe tres dependencias nuevas, todas como interfaces para poder probarlo con versiones falsas:
 
@@ -85,7 +85,7 @@ En la Entrega 3 cambian tres de los cinco módulos: la autenticación guarda un 
 
 #### 5. Guardianes, monitoreo y alertas con Firestore
 
-![Diagrama de clases de guardianes, monitoreo y alertas](assets/e3-clases-5-guardianes.png)
+[![Diagrama de clases de guardianes, monitoreo y alertas](assets/e3-clases-5-guardianes.png)](assets/e3-clases-5-guardianes.png)
 
 Los repositorios en memoria se reemplazaron por dos interfaces con implementación en Firestore: `GuardianRepository` (`FirestoreGuardianRepository`) para las invitaciones entre cuentas y `GuardianTrackingRepository` (`FirestoreGuardianTrackingRepository`) para escuchar las sesiones y alertas en tiempo real. `ContactsRepository` lee los contactos del teléfono y `Guardian` incluye el `uid` de la cuenta del guardián. `MonitoredSession` trae la ruta completa, la última posición y la hora de la última actualización, con la que `statusAt()` decide si la sesión está interrumpida.
 

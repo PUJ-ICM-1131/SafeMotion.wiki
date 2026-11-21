@@ -4,11 +4,11 @@
 
 ### Entrega 1: propuesta completa
 
-![Diagrama de casos de uso de la Entrega 1](assets/diagrama-casos-de-uso.png)
+[![Diagrama de casos de uso de la Entrega 1](assets/diagrama-casos-de-uso.png)](assets/diagrama-casos-de-uso.png)
 
 ### Entrega 2: casos de uso implementados
 
-![Diagrama de casos de uso de la Entrega 2](assets/e2-casos-de-uso.png)
+[![Diagrama de casos de uso de la Entrega 2](assets/e2-casos-de-uso.png)](assets/e2-casos-de-uso.png)
 
 El diagrama mantiene la notación de la Entrega 1 y muestra lo que hace la aplicación al cierre de la Entrega 2. Se agregaron los casos que aparecieron al implementar: registrarse, iniciar sesión, recuperar contraseña y cerrar sesión (antes "Autenticarse"), planear ruta entre dos puntos y obtener ubicación actual. Cada caso tiene un identificador (CU-01 a CU-18) y a la derecha aparecen como actores secundarios los sistemas externos que usa cada uno. Los casos con **borde punteado** se muestran con datos de prueba porque necesitan comunicar dos cuentas.
 
@@ -29,7 +29,7 @@ El diagrama mantiene la notación de la Entrega 1 y muestra lo que hace la aplic
 
 ### Entrega 3: casos de uso multiusuario
 
-![Diagrama de casos de uso de la Entrega 3](assets/e3-casos-de-uso.png)
+[![Diagrama de casos de uso de la Entrega 3](assets/e3-casos-de-uso.png)](assets/e3-casos-de-uso.png)
 
 Con Cloud Firestore, el corredor y el guardián usan cada uno su cuenta y su teléfono, así que los casos que en la Entrega 2 tenían datos de prueba ahora son reales. Se agregó **CU-19 Publicar ubicación en tiempo real**, que forma parte de iniciar un recorrido, y dos sistemas externos: **Contactos del teléfono** y **Cloud Firestore**. Para que no se crucen las relaciones, CU-07 y CU-10 cambiaron de lugar en el dibujo.
 
