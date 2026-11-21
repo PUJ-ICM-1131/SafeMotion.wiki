@@ -1,0 +1,125 @@
+@startuml
+!include estilo.iuml
+skinparam nodesep 100
+
+class GuardiansViewModel {
+  -repository: GuardianRepository
+  +refresh()
+  +loadContacts(readContacts: () -> List<Contact>)
+  +onContactsPermissionDenied()
+  +toggleContact(contactId: String)
+  +sendInvitations()
+}
+class InvitationsViewModel {
+  -repository: GuardianRepository
+  +refresh()
+  +respond(invitationId: String, accepted: Boolean): Boolean
+  +undoResponse()
+}
+class MonitoringViewModel {
+  -repository: GuardianTrackingRepository
+  +selectSession(sessionId: String)
+}
+class ReceivedAlertViewModel {
+  -repository: GuardianTrackingRepository
+  +selectAlert(alertId: String)
+}
+class ContactsRepository {
+  -resolver: ContentResolver
+  +loadContacts(): List<Contact>
+}
+class "«interface» GuardianRepository" as GuardianRepository {
+  +guardians(): Flow<List<Guardian>>
+  +receivedInvitations(): Flow<List<ReceivedInvitation>>
+  +invite(contacts: List<Contact>): InviteResult
+  +respond(invitationId: String, accepted: Boolean)
+  +undoResponse(invitationId: String)
+}
+class "«object» FirestoreGuardianRepository" as FirestoreGuardianRepository {
+  +INVITATIONS: String
+  -db: FirebaseFirestore
+}
+class "«interface» GuardianTrackingRepository" as GuardianTrackingRepository {
+  +monitoredSessions(): Flow<List<MonitoredSession>>
+  +session(sessionId: String): Flow<MonitoredSession>
+  +alerts(): Flow<List<ReceivedAlert>>
+}
+class "«object» FirestoreGuardianTrackingRepository" as FirestoreGuardianTrackingRepository {
+  +SESSIONS: String
+  +POINTS: String
+  +ALERTS: String
+  -db: FirebaseFirestore
+}
+class Guardian {
+  -id: String
+  -name: String
+  -phone: String
+  -status: InvitationStatus
+  -uid: String
+}
+class Contact {
+  -id: String
+  -name: String
+  -phone: String
+}
+class InviteResult {
+  -sent: Int
+  -alreadyInvited: Int
+  -withoutAccount: List<String>
+}
+class ReceivedInvitation {
+  -id: String
+  -runnerName: String
+  -runnerPhone: String
+  -sentAt: String
+}
+class MonitoredSession {
+  -id: String
+  -runnerName: String
+  -phone: String
+  -activity: RunActivityType
+  -status: TrackingStatus
+  -elapsedSeconds: Int
+  -distanceKm: Double
+  -lastLocation: MapPoint
+  -route: List<MapPoint>
+  -updatedAtMillis: Long
+  +statusAt(nowMillis: Long): TrackingStatus
+}
+class ReceivedAlert {
+  -id: String
+  -sessionId: String
+  -runnerName: String
+  -runnerPhone: String
+  -incidentType: IncidentType
+  -occurredAtMillis: Long
+  -location: MapPoint
+}
+class "«E» InvitationStatus" as InvitationStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+class "«E» TrackingStatus" as TrackingStatus {
+  ACTIVE
+  INTERRUPTED
+  FINISHED
+}
+
+GuardiansViewModel -down-> "1<U+2003><U+2003>" GuardianRepository : usa<U+2003>
+GuardiansViewModel .left.> ContactsRepository : lee contactos<U+2003>
+InvitationsViewModel -down-> "1<U+2003><U+2003>" GuardianRepository : usa<U+2003>
+MonitoringViewModel -down-> "1<U+2003><U+2003>" GuardianTrackingRepository : escucha<U+2003>
+ReceivedAlertViewModel -down-> "1<U+2003><U+2003>" GuardianTrackingRepository : escucha<U+2003>
+FirestoreGuardianRepository .up.|> GuardianRepository
+FirestoreGuardianTrackingRepository .up.|> GuardianTrackingRepository
+ContactsRepository .down.> Contact : retorna<U+2003>
+GuardianRepository .down.> Guardian : emite<U+2003>
+GuardianRepository .down.> ReceivedInvitation : emite<U+2003>
+GuardianRepository .down.> InviteResult : retorna<U+2003>
+Guardian -down-> "1<U+2003><U+2003>" InvitationStatus
+GuardianTrackingRepository .down.> MonitoredSession : emite<U+2003>
+GuardianTrackingRepository .down.> ReceivedAlert : emite<U+2003>
+ReceivedAlert -right-> "1<U+2003><U+2003>" MonitoredSession : pertenece a<U+2003>
+MonitoredSession -down-> "1<U+2003><U+2003>" TrackingStatus
+@enduml

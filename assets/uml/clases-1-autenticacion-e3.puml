@@ -1,0 +1,68 @@
+@startuml
+!include estilo.iuml
+skinparam nodesep 150
+
+class "«E» AuthFailure" as AuthFailure {
+  InvalidCredentials
+  ExistingEmail
+  WeakPassword
+  Network
+  Unknown
+}
+class "«E» AuthMode" as AuthMode {
+  SignIn
+  Register
+  Recover
+}
+class "«interface» AuthRepository" as AuthRepository {
+  +currentUser: AppUser
+  +restoreSession(): Boolean
+  +signIn(email: String, password: String): AuthFailure
+  +register(name: String, phone: String, email: String, password: String): AuthFailure
+  +sendPasswordReset(email: String): AuthFailure
+  +signOut()
+}
+class "«object» FirebaseAuthRepository" as FirebaseAuthRepository {
+  +USERS: String
+  -auth: FirebaseAuth
+  -users: CollectionReference
+  -runAuth(block): AuthFailure
+}
+class AppUser {
+  -uid: String
+  -name: String
+  -email: String
+}
+class "«documento» users/{uid}" as UserProfile {
+  -name: String
+  -email: String
+  -phone: String
+  -phoneKey: String
+}
+class AuthViewModel {
+  -repository: AuthRepository
+  +uiState: StateFlow<AuthUiState>
+  +restoreSession(): Boolean
+  +changeMode(mode: AuthMode)
+  +submit()
+  +signOut()
+}
+class AuthUiState {
+  -mode: AuthMode
+  -name: String
+  -phone: String
+  -email: String
+  -password: String
+  -message: AuthMessage
+  -isLoading: Boolean
+  -isAuthenticated: Boolean
+}
+
+AuthViewModel --> "1<U+2003><U+2003>" AuthRepository : usa<U+2003>
+AuthViewModel --> "1<U+2003><U+2003>" AuthUiState : expone<U+2003>
+AuthUiState --> "1<U+2003><U+2003>" AuthMode
+FirebaseAuthRepository ..|> AuthRepository
+FirebaseAuthRepository ..> UserProfile : guarda el perfil<U+2003>
+AuthRepository --> "0..1<U+2003><U+2003>" AppUser : sesión actual<U+2003>
+AuthRepository ..> AuthFailure : retorna<U+2003>
+@enduml

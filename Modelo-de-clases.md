@@ -61,6 +61,44 @@ Estas funciones necesitan comunicar dos cuentas (corredor y guardián), así que
 | `Evidencia` | `RiskEvidence` con `photoPath` + `EvidencePhotoStorage` | Real (cámara, galería y almacenamiento interno) |
 | *(nueva)* | `PlannedRoute`, `RouteRepository`, `OsrmRouteService` | Real (OSRM) |
 
+### Entrega 3: clases multiusuario
+
+En la Entrega 3 cambian tres de los cinco módulos: la autenticación guarda un perfil público en Firestore, el recorrido publica la posición en tiempo real y los guardianes dejan los datos de prueba para trabajar con Firestore. Los módulos 3 (mapa, ubicación, cámara y galería) y 4 (rutas) no cambian. Se usa la misma notación de la Entrega 2; `«documento»` marca un documento de Firestore.
+
+#### 1. Autenticación con perfil en Firestore
+
+![Diagrama de clases de autenticación de la Entrega 3](assets/e3-clases-1-autenticacion.png)
+
+`AppUser` ahora tiene el `uid` de la cuenta y `register()` recibe el teléfono. Al registrarse, `FirebaseAuthRepository` guarda el perfil en `users/{uid}` con el teléfono y su `phoneKey`, para que otras cuentas puedan encontrar al usuario desde sus contactos.
+
+#### 2. Recorrido, sensores y seguimiento en tiempo real
+
+![Diagrama de clases del recorrido, los sensores y el seguimiento](assets/e3-clases-2-recorrido-seguimiento.png)
+
+`RunViewModel` recibe tres dependencias nuevas, todas como interfaces para poder probarlo con versiones falsas:
+
+- `GuardianRepository`: los guardianes con invitación `ACCEPTED`, que se muestran como `RunGuardian` identificados por su uid.
+- `RunTrackingRepository`: crea la sesión en `sessions/{id}`, publica cada posición y la marca como finalizada. La implementa `FirestoreRunTrackingRepository`.
+- `PositionTracker`: entrega las posiciones del GPS como un `Flow<MapPoint>` y mide la distancia entre dos puntos. La implementa `LocationRepository` con `requestLocationUpdates`.
+
+`RunUiState` guarda el `sessionId` y la posición actual, y `MockRunRepository` ya no simula el tiempo ni la distancia: `updateProgress()` guarda los valores que calcula el ViewModel con el GPS.
+
+#### 5. Guardianes, monitoreo y alertas con Firestore
+
+![Diagrama de clases de guardianes, monitoreo y alertas](assets/e3-clases-5-guardianes.png)
+
+Los repositorios en memoria se reemplazaron por dos interfaces con implementación en Firestore: `GuardianRepository` (`FirestoreGuardianRepository`) para las invitaciones entre cuentas y `GuardianTrackingRepository` (`FirestoreGuardianTrackingRepository`) para escuchar las sesiones y alertas en tiempo real. `ContactsRepository` lee los contactos del teléfono y `Guardian` incluye el `uid` de la cuenta del guardián. `MonitoredSession` trae la ruta completa, la última posición y la hora de la última actualización, con la que `statusAt()` decide si la sesión está interrumpida.
+
+#### De la Entrega 2 a la Entrega 3
+
+| Entrega 1 (dominio) | Entrega 3 (código) | Cambio respecto a la Entrega 2 |
+| --- | --- | --- |
+| `Usuario` | `AppUser` con `uid` + perfil `users/{uid}` | El perfil con teléfono se guarda en Firestore |
+| `Guardian`, `Invitacion` | `Guardian` con `uid`, `GuardianRepository`, `FirestoreGuardianRepository`, `ContactsRepository` | De datos de prueba a invitaciones reales entre cuentas |
+| `Recorrido` | `RunSession` + documento `sessions/{id}` con `RunTrackingRepository` | Tiempo y distancia reales, publicados en tiempo real |
+| `Ubicacion` | `MapPoint`, `PositionTracker`, puntos en `sessions/{id}/points` | Seguimiento continuo con `requestLocationUpdates` |
+| `Alerta` | `ReceivedAlert` leída de `alerts` con `GuardianTrackingRepository` | De datos de prueba a lectura en tiempo real |
+
 El modelo de la Entrega 1 representa las entidades principales del problema y sus relaciones, independientemente de la tecnología utilizada para implementar la aplicación.
 
 ## Clases principales

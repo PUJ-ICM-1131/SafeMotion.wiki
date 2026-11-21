@@ -1,0 +1,158 @@
+@startuml
+!include estilo.iuml
+
+class "«interface» SensorEventListener" as SensorEventListener {
+  +onSensorChanged(event: SensorEvent)
+  +onAccuracyChanged(sensor: Sensor, accuracy: Int)
+}
+class "«interface» RunSensorMonitor" as RunSensorMonitor {
+  +status: StateFlow<SensorStatus>
+  +incidents: Flow<IncidentType>
+  +start()
+  +stop()
+}
+class AndroidRunSensorMonitor {
+  -manager: SensorManager
+  -accelerometer: Sensor
+  -gyroscope: Sensor
+  -detector: IncidentDetector
+}
+class IncidentDetector {
+  -lastImpactNs: Long
+  -lastRotationNs: Long
+  -lastMovementNs: Long
+  +onAcceleration(x: Float, y: Float, z: Float, timeNs: Long): IncidentType
+  +onRotation(x: Float, y: Float, z: Float, timeNs: Long): IncidentType
+  +reset()
+}
+class SensorStatus {
+  -accelerometerAvailable: Boolean
+  -gyroscopeAvailable: Boolean
+  -monitoring: Boolean
+}
+class RunViewModel {
+  -sensorMonitor: RunSensorMonitor
+  -guardianRepository: GuardianRepository
+  -trackingRepository: RunTrackingRepository
+  -positionTracker: PositionTracker
+  -elapsedSeconds: Long
+  -distanceMeters: Double
+  -lastCountedPoint: MapPoint
+  +uiState: StateFlow<RunUiState>
+  +loadGuardians()
+  +selectActivity(activity: RunActivityType)
+  +toggleGuardian(id: String)
+  +startRun()
+  +onLocationDenied()
+  +simulateIncident(type: IncidentType): Boolean
+  +cancelAlert(): Boolean
+  +returnToRun(): Boolean
+  +finishRun(): Boolean
+  -onPosition(sessionId: String, point: MapPoint)
+}
+class RunUiState {
+  -phase: RunPhase
+  -activity: RunActivityType
+  -guardians: List<RunGuardian>
+  -guardiansLoaded: Boolean
+  -selectedGuardianIds: Set<String>
+  -session: RunSession
+  -sessionId: String
+  -currentLocation: MapPoint
+  -isStarting: Boolean
+  -startFailed: Boolean
+  -locationDenied: Boolean
+  -sensorStatus: SensorStatus
+  -incidentType: IncidentType
+  -secondsToCancel: Int
+}
+class RunGuardian {
+  -id: String
+  -name: String
+}
+class "«interface» RunTrackingRepository" as RunTrackingRepository {
+  +startSession(activity: RunActivityType, guardianUids: Set<String>): String
+  +publishPosition(sessionId: String, point: MapPoint, distanceKm: Double, elapsedSeconds: Long, addToRoute: Boolean)
+  +finishSession(sessionId: String, distanceKm: Double, elapsedSeconds: Long)
+}
+class "«object» FirestoreRunTrackingRepository" as FirestoreRunTrackingRepository {
+  -db: FirebaseFirestore
+  -sessions: CollectionReference
+}
+class "«interface» PositionTracker" as PositionTracker {
+  +positions(): Flow<MapPoint>
+  +distanceMeters(from: MapPoint, to: MapPoint): Float
+}
+class LocationRepository {
+  -client: FusedLocationProviderClient
+  +currentLocation(): MapPoint
+  +addressFor(point: MapPoint): String
+}
+class "«interface» GuardianRepository" as GuardianRepository {
+  +guardians(): Flow<List<Guardian>>
+}
+class MapPoint {
+  -latitude: Double
+  -longitude: Double
+}
+class "«object» MockRunRepository" as MockRunRepository {
+  +activeRun: StateFlow<RunSession>
+  +completedRuns: StateFlow<List<CompletedRun>>
+  +startRun(activity: RunActivityType, guardianIds: Set<String>): RunSession
+  +updateProgress(elapsedSeconds: Int, distanceKm: Double): RunSession
+  +finishRun(): CompletedRun
+  +confirmIncident(type: IncidentType)
+}
+class RunSession {
+  -activity: RunActivityType
+  -guardianIds: Set<String>
+  -elapsedSeconds: Int
+  -distanceKm: Double
+}
+class CompletedRun {
+  -activity: RunActivityType
+  -durationSeconds: Int
+  -distanceKm: Double
+  -guardianCount: Int
+  -completedAtMillis: Long
+}
+class ConfirmedIncident {
+  -type: IncidentType
+  -timeMillis: Long
+  -lastLocation: String
+}
+class "«E» IncidentType" as IncidentType {
+  FALL
+  INACTIVITY
+}
+class "«E» RunPhase" as RunPhase {
+  PREPARING
+  ACTIVE
+  ALERT
+}
+class "«E» RunActivityType" as RunActivityType {
+  RUNNING
+  CYCLING
+}
+
+RunViewModel -down-> "1<U+2003>" RunSensorMonitor : escucha<U+2003>
+RunViewModel -right-> "1<U+2003>" RunUiState : expone<U+2003>
+RunViewModel -down-> "1<U+2003>" MockRunRepository : usa<U+2003>
+RunViewModel -up-> "1<U+2003>" RunTrackingRepository : publica la sesión<U+2003>
+RunViewModel -up-> "1<U+2003>" PositionTracker : recibe posiciones<U+2003>
+RunViewModel -left-> "1<U+2003>" GuardianRepository : guardianes aceptados<U+2003>
+FirestoreRunTrackingRepository .down.|> RunTrackingRepository
+LocationRepository .down.|> PositionTracker
+PositionTracker .right.> MapPoint : emite<U+2003>
+AndroidRunSensorMonitor .up.|> RunSensorMonitor
+AndroidRunSensorMonitor .left.|> SensorEventListener
+AndroidRunSensorMonitor *-down- "1<U+2003>" IncidentDetector : analiza con<U+2003>
+RunSensorMonitor -right-> "1<U+2003>" SensorStatus : publica<U+2003>
+IncidentDetector .down.> IncidentType : detecta<U+2003>
+RunUiState -down-> "1<U+2003>" RunPhase
+RunUiState -down-> "1<U+2003>" RunActivityType
+RunUiState -down-> "0..*<U+2003>" RunGuardian : guardianes<U+2003>
+MockRunRepository o-down- "0..1<U+2003>" RunSession : en curso<U+2003>
+MockRunRepository o-down- "0..*<U+2003>" CompletedRun : finalizados<U+2003>
+MockRunRepository o-down- "0..*<U+2003>" ConfirmedIncident : registra<U+2003>
+@enduml
