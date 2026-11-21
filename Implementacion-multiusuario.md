@@ -12,8 +12,8 @@ La implementación de la Entrega 2 (autenticación, cámara, galería, sensores,
 | Seguimiento en tiempo real (corredor) | Sesión en `sessions/{id}`, posición con `requestLocationUpdates`, distancia real y trazado en `points` | Diego Alejandro Mendoza | Completo |
 | Seguimiento en tiempo real (guardián) | Monitoreo en vivo de la sesión sobre el mapa de OpenStreetMap y alerta recibida desde `alerts` | Juan Diego Ariza | Completo |
 | Notificaciones | Documento en `alerts`, canal de notificaciones y permiso `POST_NOTIFICATIONS` | Sebastián Peralta | `[completar]` |
-| Servicios externos (REST) | OSRM para rutas entre dos puntos | Samuel Giraldo | Completo (Entrega 2) |
-| Acceso a hardware | Cámara, galería, almacenamiento interno, contactos, acelerómetro, giroscopio y GPS | Todo el equipo | `[completar]` |
+| Servicios externos (REST) | OSRM para rutas entre dos puntos | Samuel Giraldo | Completo |
+| Acceso a hardware | Cámara, galería, almacenamiento interno, contactos, acelerómetro, giroscopio y GPS | Todo el equipo | Completo |
 
 ## Base de datos y múltiples usuarios
 
@@ -204,15 +204,45 @@ El guardián no tiene que recargar nada: la pantalla **Sesión que acompaño** e
 
 ## Servicios externos (REST)
 
-`[Pendiente]`. Las rutas con OSRM se documentaron en [Implementación mono-usuario](Implementacion-mono-usuario#rutas-entre-dos-puntos).
+La planeación de rutas consume el API REST de **OSRM** (Open Source Routing Machine), que calcula caminos sobre los datos de OpenStreetMap. Se abre desde **Preparar recorrido → Planear ruta**: el origen es la ubicación actual y el destino se elige tocando el mapa.
+
+| Elemento | Implementación |
+| --- | --- |
+| Servidor | `routing.openstreetmap.de`, con un perfil para cada actividad: `routed-foot` (correr) y `routed-bike` (ciclismo) |
+| Petición | `GET /route/v1/driving/{lng},{lat};{lng},{lat}?overview=full&geometries=geojson&steps=false`. OSRM pide las coordenadas en orden longitud, latitud |
+| Cliente HTTP | **Ktor** (`KtorOsrmRouteService`) con el motor OkHttp, tiempos de espera de 10 a 15 s y `ContentNegotiation` con kotlinx.serialization para leer el JSON |
+| Respuesta | Se decodifica en `OsrmResponseDto` → `OsrmRouteDto` (distancia en metros, duración en segundos y geometría GeoJSON) |
+| Modelo de la app | `OsrmRouteRepository` convierte la respuesta en `PlannedRoute`: lista de `MapPoint`, distancia y duración |
+| En pantalla | `RiskOsmMap` dibuja la ruta con una `Polyline`, ajusta el zoom para verla completa y muestra los kilómetros y minutos aproximados |
+| Errores | Sin red, sin ruta posible o respuesta inválida se traducen a `RouteFailure` y la pantalla muestra un mensaje para cada caso |
+
+Además del API de rutas, la app usa otros servicios externos: los cuadros del mapa de **MapTiler** (HTTP con API key), **Firebase Authentication** y **Cloud Firestore** para las cuentas y los datos compartidos, y el **Geocoder** de Android para convertir coordenadas en direcciones. Ninguno es Google Maps.
+
+Las pruebas `KtorOsrmRouteServiceTest` y `OsrmRouteRepositoryTest` usan un cliente de Ktor falso (`ktor-client-mock`) para comprobar la URL de la petición, el orden de las coordenadas, los dos perfiles y las respuestas sin ruta.
+
+<img src="assets/e2-ruta-osrm.png" width="200"/><br><sub>Ruta en bicicleta calculada con OSRM y dibujada sobre el mapa.</sub>
 
 ## Acceso a hardware
 
-`[Pendiente]`
+Todos los permisos peligrosos se piden en tiempo de ejecución con Accompanist, justo antes de usar cada función. Si el usuario los niega, la app muestra un aviso y sigue funcionando sin esa parte.
 
-| Hardware | Uso | Entrega |
-| --- | --- | --- |
-| Cámara, galería y almacenamiento interno | Evidencia de los reportes de riesgo | 2 |
-| Acelerómetro y giroscopio | Detección de caídas e inactividad | 2 |
-| GPS | Mapa, reportes, rutas y seguimiento en tiempo real | 2 y 3 |
-| Contactos | Elegir a quién invitar como guardián | 3 |
+| Hardware | API | Permiso | Dónde se usa | Entrega |
+| --- | --- | --- | --- | --- |
+| Cámara | `ActivityResultContracts.TakePicture` con una Uri de `FileProvider` | `CAMERA` | Foto de evidencia en Reportar riesgo | 2 |
+| Galería | `ActivityResultContracts.PickVisualMedia` (selector de fotos de Android) | No necesita | Elegir una foto existente para el reporte | 2 |
+| Almacenamiento interno | `EvidencePhotoStorage` guarda las fotos en `filesDir/evidence` | No necesita | Las fotos del reporte quedan en la app aunque se borren de la galería | 2 |
+| Contactos | `ContactsRepository` lee `ContactsContract` con el `ContentResolver` | `READ_CONTACTS` | Elegir a quién invitar como guardián | 3 |
+| Acelerómetro | `SensorManager`, `Sensor.TYPE_ACCELEROMETER` | No necesita | Detectar el impacto de una caída | 2 |
+| Giroscopio | `SensorManager`, `Sensor.TYPE_GYROSCOPE` | No necesita | Detectar el giro brusco de una caída | 2 |
+| GPS | `FusedLocationProviderClient` (`getCurrentLocation` y `requestLocationUpdates`) | `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` | Mapa de riesgos, ubicación del reporte, origen de las rutas y seguimiento en tiempo real | 2 y 3 |
+
+En la Entrega 3 se agregó el acceso a los **contactos**: en **Guardianes → Invitar**, la app pide `READ_CONTACTS` con `rememberPermissionState`, lee los contactos que tienen número y deja una sola entrada por teléfono. Con ese número se busca si la persona ya tiene cuenta en Safe Motion.
+
+Los sensores se registran solo mientras hay un recorrido activo (`SENSOR_DELAY_GAME`) y se liberan al terminar, al confirmar una alerta o al cerrar la app. El detalle de la cámara, la galería, el almacenamiento y los sensores está en [Implementación mono-usuario](Implementacion-mono-usuario).
+
+<table>
+<tr>
+<td><img src="assets/e2-reporte-foto.png" width="200"/><br><sub>Reporte con la foto tomada con la cámara o elegida de la galería.</sub></td>
+<td><img src="assets/e2-sensores.png" width="200"/><br><sub>Alerta de caída activada por el acelerómetro y el giroscopio.</sub></td>
+</tr>
+</table>
