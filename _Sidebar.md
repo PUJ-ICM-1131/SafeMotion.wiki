@@ -7,6 +7,7 @@
 - [Diseño de interfaz](Diseno-de-interfaz-y-navegacion)
 - [Implementación de UI](Implementacion-de-UI)
 - [Implementación mono-usuario](Implementacion-mono-usuario)
+- [Implementación multiusuario](Implementacion-multiusuario)
 - [Anexos](Anexos)
 
 ---

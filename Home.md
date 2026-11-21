@@ -37,6 +37,7 @@ Safe Motion convierte la seguridad en el centro del producto:
 - [Diseño de interfaz y navegación](Diseno-de-interfaz-y-navegacion)
 - [Implementación de UI](Implementacion-de-UI) (Entrega 1)
 - [Implementación mono-usuario](Implementacion-mono-usuario) (Entrega 2)
+- [Implementación multiusuario](Implementacion-multiusuario) (Entrega 3)
 - [Anexos](Anexos)
 
 ## Estado documentado
@@ -45,6 +46,7 @@ Safe Motion convierte la seguridad en el centro del producto:
 | --- | --- | --- |
 | Entrega 1: Diseño | Propuesta, casos de uso, modelo de clases, prototipos e interfaz en Compose con datos simulados | [Implementación de UI](Implementacion-de-UI) |
 | Entrega 2: Implementación mono-usuario | Autenticación con Firebase, cámara, galería y almacenamiento interno, sensores, mapa de OpenStreetMap con ubicación real y rutas entre dos puntos | [Implementación mono-usuario](Implementacion-mono-usuario) |
+| Entrega 3: Implementación multiusuario | Firestore con varias cuentas, invitaciones, seguimiento en tiempo real del corredor y del guardián, notificaciones y contactos | [Implementación multiusuario](Implementacion-multiusuario) |
 
 Los diagramas de casos de uso y de clases se actualizan en cada entrega. Las versiones anteriores se conservan en sus páginas para mostrar la evolución del diseño.
 
