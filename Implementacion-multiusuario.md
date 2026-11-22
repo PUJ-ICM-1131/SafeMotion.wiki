@@ -143,8 +143,8 @@ Al confirmar **Finalizar recorrido** se detienen el GPS y el reloj, la sesión p
 | --- | --- |
 | `PositionTracker` | Interfaz con `positions(): Flow<MapPoint>` y `distanceMeters()`. El ViewModel depende de ella y no del GPS |
 | `LocationRepository` | Implementa `PositionTracker` con `FusedLocationProviderClient` |
-| `RunTrackingRepository` | Interfaz con `startSession()`, `publishPosition()` y `finishSession()` |
-| `FirestoreRunTrackingRepository` | Escribe la sesión y el trazado en Firestore con el esquema de arriba |
+| `RunTrackingRepository` | Interfaz con `startSession()`, `publishPosition()`, `finishSession()` y `createAlert()` |
+| `FirestoreRunTrackingRepository` | Escribe la sesión, el trazado y las alertas en Firestore |
 | `RunViewModel` | Coordina guardianes, sesión, GPS, reloj, sensores y alertas. Expone `sessionId` y `currentLocation` en `RunUiState` |
 
 Las pruebas de `RunViewModelTest` usan versiones falsas del GPS y de Firestore. Comprueban que solo se puedan elegir guardianes aceptados, que se cree una sola sesión, que el recorrido no inicie si Firestore falla, que los saltos pequeños no sumen distancia y que el GPS se apague al terminar.
@@ -288,7 +288,7 @@ Las pruebas `KtorOsrmRouteServiceTest` y `OsrmRouteRepositoryTest` usan un clien
 
 ## Acceso a hardware
 
-Todos los permisos peligrosos se piden en tiempo de ejecución con Accompanist, justo antes de usar cada función. Si el usuario los niega, la app muestra un aviso y sigue funcionando sin esa parte.
+Los permisos peligrosos se piden en tiempo de ejecución cuando se necesitan: ubicación, cámara y contactos con Accompanist; notificaciones con `ActivityResultContracts.RequestPermission` después de iniciar sesión. Si se niega un permiso, la app sigue funcionando sin esa función.
 
 | Hardware | API | Permiso | Dónde se usa | Entrega |
 | --- | --- | --- | --- | --- |
@@ -296,6 +296,7 @@ Todos los permisos peligrosos se piden en tiempo de ejecución con Accompanist, 
 | Galería | `ActivityResultContracts.PickVisualMedia` (selector de fotos de Android) | No necesita | Elegir una foto existente para el reporte | 2 |
 | Almacenamiento interno | `EvidencePhotoStorage` guarda las fotos en `filesDir/evidence` | No necesita | Las fotos del reporte quedan en la app aunque se borren de la galería | 2 |
 | Contactos | `ContactsRepository` lee `ContactsContract` con el `ContentResolver` | `READ_CONTACTS` | Elegir a quién invitar como guardián | 3 |
+| Notificaciones | `NotificationManager` y dos canales | `POST_NOTIFICATIONS` en Android 13 o superior | Avisar al guardián de alertas e invitaciones mientras el proceso está activo | 3 |
 | Acelerómetro | `SensorManager`, `Sensor.TYPE_ACCELEROMETER` | No necesita | Detectar el impacto de una caída | 2 |
 | Giroscopio | `SensorManager`, `Sensor.TYPE_GYROSCOPE` | No necesita | Detectar el giro brusco de una caída | 2 |
 | GPS | `FusedLocationProviderClient` (`getCurrentLocation` y `requestLocationUpdates`) | `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` | Mapa de riesgos, ubicación del reporte, origen de las rutas y seguimiento en tiempo real | 2 y 3 |
