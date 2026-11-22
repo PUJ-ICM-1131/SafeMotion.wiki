@@ -256,7 +256,14 @@ En Android 8 o superior se crean los canales **Alertas de guardianes** (alta imp
 
 **Alcance:** estas son notificaciones locales generadas por las escuchas de Firestore mientras el proceso de la aplicación sigue vivo, incluso si la actividad está en segundo plano. Si Android cierra el proceso, la alerta permanece en Firestore y aparece en la app al abrirla, pero no llega una notificación del sistema hasta que la app vuelva a estar activa. Para avisos con la app completamente cerrada haría falta un servicio de envío remoto, como FCM con un backend.
 
-Para comprobarlo con dos teléfonos: iniciar sesión con cuentas distintas, invitar al guardián y observar la notificación de invitación; aceptarla, iniciar un recorrido con ese guardián, simular un incidente y dejar llegar el contador a cero. Confirmar que aparece un documento en `alerts`, una notificación en el teléfono del guardián y el detalle en **Alerta de incidente**. Si se cancela antes de cero no debe aparecer el documento ni la notificación. Las pruebas automáticas `RunViewModelTest` cubren confirmación, cancelación y reintento; `NewDocumentTrackerTest` cubre duplicados y reinvitaciones.
+### Comprobación con dos teléfonos
+
+1. Iniciar sesión con cuentas diferentes en A (corredor) y B (guardián). En B, conceder el permiso de notificaciones y mantener Safe Motion abierta o minimizada.
+2. Desde A, invitar a B. Comprobar en B la notificación **Nueva invitación** y la invitación en **Invitaciones recibidas**; aceptarla.
+3. Desde A, iniciar un recorrido con B, simular una caída y dejar que la cuenta llegue a cero. Comprobar el documento `alerts/{alertId}` en Firestore y la notificación **Alerta de…** en B. En **Alerta de incidente**, comprobar tipo, hora y última ubicación.
+4. Repetir con otro incidente y cancelarlo antes de cero. No debe aparecer un nuevo documento ni una notificación.
+
+Las pruebas automáticas `RunViewModelTest` cubren confirmación, cancelación y reintento; `NewDocumentTrackerTest` cubre detección de documentos nuevos y reinvitaciones.
 
 ### Evidencia visual
 
