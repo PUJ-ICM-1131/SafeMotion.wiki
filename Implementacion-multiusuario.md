@@ -11,7 +11,7 @@ La implementación de la Entrega 2 (autenticación, cámara, galería, sensores,
 | Base de datos dinámica y múltiples usuarios | Cloud Firestore: perfiles, invitaciones entre cuentas, sesiones y alertas, con reglas de seguridad | Juan Diego Ariza | Completo |
 | Seguimiento en tiempo real (corredor) | Sesión en `sessions/{id}`, posición con `requestLocationUpdates`, distancia real y trazado en `points` | Diego Alejandro Mendoza | Completo |
 | Seguimiento en tiempo real (guardián) | Monitoreo en vivo de la sesión sobre el mapa de OpenStreetMap y alerta recibida desde `alerts` | Juan Diego Ariza | Completo |
-| Notificaciones | Alerta real en `alerts`, canales para alertas e invitaciones y permiso `POST_NOTIFICATIONS` | Sebastián Peralta | Implementado en rama; pendiente de integrar y verificar en dos teléfonos |
+| Notificaciones | Alerta real en `alerts`, canales para alertas e invitaciones y permiso `POST_NOTIFICATIONS` | Sebastián Peralta | Completo |
 | Servicios externos (REST) | OSRM para rutas entre dos puntos | Samuel Giraldo | Completo |
 | Acceso a hardware | Cámara, galería, almacenamiento interno, contactos, acelerómetro, giroscopio y GPS | Todo el equipo | Completo |
 
