@@ -11,7 +11,7 @@ La implementación de la Entrega 2 (autenticación, cámara, galería, sensores,
 | Base de datos dinámica y múltiples usuarios | Cloud Firestore: perfiles, invitaciones entre cuentas, sesiones y alertas, con reglas de seguridad | Juan Diego Ariza | Completo |
 | Seguimiento en tiempo real (corredor) | Sesión en `sessions/{id}`, posición con `requestLocationUpdates`, distancia real y trazado en `points` | Diego Alejandro Mendoza | Completo |
 | Seguimiento en tiempo real (guardián) | Monitoreo en vivo de la sesión sobre el mapa de OpenStreetMap y alerta recibida desde `alerts` | Juan Diego Ariza | Completo |
-| Notificaciones | Alerta real en `alerts`, canales para alertas e invitaciones y permiso `POST_NOTIFICATIONS` | Sebastián Peralta | Implementado |
+| Notificaciones | Alerta real en `alerts`, canales para alertas e invitaciones y permiso `POST_NOTIFICATIONS` | Sebastián Peralta | Implementado en rama; pendiente de integrar y verificar en dos teléfonos |
 | Servicios externos (REST) | OSRM para rutas entre dos puntos | Samuel Giraldo | Completo |
 | Acceso a hardware | Cámara, galería, almacenamiento interno, contactos, acelerómetro, giroscopio y GPS | Todo el equipo | Completo |
 
@@ -200,13 +200,31 @@ El guardián no tiene que recargar nada: la pantalla **Sesión que acompaño** e
 
 ## Notificaciones
 
-Al cumplirse los 30 segundos de la alerta sin cancelación, `RunViewModel` llama a `FirestoreRunTrackingRepository.createAlert()`. Este escribe `alerts/{alertId}` con el `sessionId`, el uid, nombre y teléfono del corredor, los uid de los guardianes de esa sesión, el tipo `FALL` o `INACTIVITY`, la última ubicación disponible y `createdAt`. El identificador se genera al detectar el incidente y se conserva al reintentar, de modo que un fallo de red no crea otro documento. La pantalla solo confirma el envío cuando Firestore termina la escritura; si falla, muestra **Reintentar envío**.
+Al cumplirse los 30 segundos de la alerta sin cancelación, `RunViewModel` llama a `FirestoreRunTrackingRepository.createAlert()`. Este escribe `alerts/{alertId}` con los datos que ya lee la pantalla del guardián. El identificador se genera al detectar el incidente y se conserva al reintentar, para evitar duplicar el documento. La pantalla solo confirma el envío cuando Firestore termina la escritura; si esta falla, muestra **Reintentar envío**.
+
+### Esquema de la alerta
+
+`alerts/{alertId}`
+
+| Campo | Tipo | Origen y uso |
+| --- | --- | --- |
+| `sessionId` | String | Sesión activa del corredor; permite abrir su recorrido |
+| `runnerUid` | String | Cuenta que crea la alerta; la exigen las reglas de Firestore |
+| `runnerName`, `runnerPhone` | String | Perfil guardado en la sesión; se muestran al guardián |
+| `guardianUids` | Array de String | Guardianes elegidos para esa sesión; determina quién puede leer la alerta |
+| `type` | String | `FALL` o `INACTIVITY` |
+| `location` | GeoPoint, opcional | Último GPS disponible; si no hay posición, la alerta se guarda sin este campo |
+| `createdAt` | Timestamp | Hora asignada por Firestore al crear el documento |
+
+La invitación se guarda en `invitations/{id}` con `toUid`, `fromName`, `status: PENDING` y `createdAt`. El teléfono del destinatario escucha las invitaciones pendientes dirigidas a su uid. El esquema completo de esta colección está en [Base de datos y múltiples usuarios](#base-de-datos-y-múltiples-usuarios).
+
+### Flujo entre los dos teléfonos
 
 | Paso | Corredor | Firestore | Guardián |
 | --- | --- | --- | --- |
 | 1 | Detecta caída o inactividad; puede cancelar durante 30 s | — | — |
 | 2 | Confirma y crea `alerts/{alertId}` | Guarda los datos de la sesión y la ubicación | La consulta `whereArrayContains("guardianUids", uid)` recibe el documento |
-| 3 | Ve la confirmación o puede reintentar | — | Recibe una notificación y abre **Alerta de incidente** para ver el detalle |
+| 3 | Ve la confirmación o puede reintentar | — | Si la app sigue activa y tiene permiso, muestra una notificación. Al tocarla se abre la app y puede consultar **Alerta de incidente** |
 
 ```mermaid
 sequenceDiagram
@@ -221,13 +239,32 @@ sequenceDiagram
     G->>G: Consultar alerta y ubicación
 ```
 
-`SafeMotionApplication` mantiene dos escuchas de Firestore mientras el proceso de la app está activo: nuevas alertas dirigidas al uid autenticado e invitaciones con estado `PENDING` dirigidas al mismo uid. `NewDocumentTracker` omite los documentos de la primera consulta y evita repetir la notificación por actualizaciones de un documento. Una invitación rechazada y enviada de nuevo puede volver a notificar.
+```mermaid
+flowchart LR
+    A[Invitación PENDING en Firestore] --> B[Escucha del guardián]
+    C[Alerta confirmada en alerts] --> B
+    B --> D{Permiso de notificaciones}
+    D -- Concedido --> E[Canal Invitaciones o Alertas]
+    D -- Denegado --> F[Consulta desde Inicio]
+    E --> G[Notificación local]
+    G --> F
+```
+
+`SafeMotionApplication` mantiene dos escuchas de Firestore mientras el proceso de la app está activo: alertas dirigidas al uid autenticado e invitaciones con estado `PENDING` dirigidas al mismo uid. `NewDocumentTracker` compara `createdAt` con el inicio de la escucha: así puede avisar por un documento nuevo aunque llegue en la primera respuesta, sin avisar por documentos históricos. Recuerda los documentos ya vistos para evitar repetir el aviso por una actualización; una invitación rechazada y enviada de nuevo cambia su `createdAt` y puede volver a notificar. Si una escucha falla, se registra el error y se vuelve a conectar.
 
 En Android 8 o superior se crean los canales **Alertas de guardianes** (alta importancia) e **Invitaciones** (importancia normal). En Android 13 o superior `MainActivity` solicita `POST_NOTIFICATIONS` después del inicio de sesión. Al tocar una notificación se abre Safe Motion; las alertas y las invitaciones también quedan consultables desde Inicio si se deniega ese permiso.
 
 **Alcance:** estas son notificaciones locales generadas por las escuchas de Firestore mientras el proceso de la aplicación sigue vivo, incluso si la actividad está en segundo plano. Si Android cierra el proceso, la alerta permanece en Firestore y aparece en la app al abrirla, pero no llega una notificación del sistema hasta que la app vuelva a estar activa. Para avisos con la app completamente cerrada haría falta un servicio de envío remoto, como FCM con un backend.
 
 Para comprobarlo con dos teléfonos: iniciar sesión con cuentas distintas, invitar al guardián y observar la notificación de invitación; aceptarla, iniciar un recorrido con ese guardián, simular un incidente y dejar llegar el contador a cero. Confirmar que aparece un documento en `alerts`, una notificación en el teléfono del guardián y el detalle en **Alerta de incidente**. Si se cancela antes de cero no debe aparecer el documento ni la notificación. Las pruebas automáticas `RunViewModelTest` cubren confirmación, cancelación y reintento; `NewDocumentTrackerTest` cubre duplicados y reinvitaciones.
+
+### Evidencia visual
+
+La captura siguiente muestra una invitación real recibida por otra cuenta en la Entrega 3. Muestra la pantalla de la aplicación, no una notificación del sistema.
+
+[![Invitación recibida por el guardián](assets/e3-invitaciones.png)](assets/e3-invitaciones.png)
+
+**Capturas por agregar tras la prueba en dos teléfonos:** notificación de invitación, notificación de alerta en el teléfono del guardián, pantalla **Alerta de incidente** con la nueva alerta y documento `alerts/{alertId}` en Firestore. Las imágenes antiguas `alerta-enviada.png` y `alerta-recibida.png` corresponden a la simulación de la Entrega 2 y no prueban este flujo.
 
 ## Servicios externos (REST)
 
