@@ -267,11 +267,17 @@ Las pruebas automáticas `RunViewModelTest` cubren confirmación, cancelación y
 
 ### Evidencia visual
 
-La captura siguiente muestra una invitación real recibida por otra cuenta en la Entrega 3. Muestra la pantalla de la aplicación, no una notificación del sistema.
+Estas capturas se tomaron en un emulador Android con la versión actual de Safe Motion y una cuenta temporal de guardián. Se crearon una invitación y una alerta de prueba en Firestore con otra cuenta temporal; la app del guardián recibió ambos documentos por sus escuchas y mostró las notificaciones del sistema. La invitación se aceptó desde la app antes de crear la alerta.
 
-[![Invitación recibida por el guardián](assets/e3-invitaciones.png)](assets/e3-invitaciones.png)
+<table>
+<tr>
+<td><a href="assets/e3-notificacion-invitacion.png"><img src="assets/e3-notificacion-invitacion.png" width="210"/></a><br><sub>Notificación de invitación en el emulador del guardián.</sub></td>
+<td><a href="assets/e3-notificacion-alerta.png"><img src="assets/e3-notificacion-alerta.png" width="210"/></a><br><sub>Notificación de posible caída recibida desde Firestore.</sub></td>
+<td><a href="assets/e3-alerta-recibida.png"><img src="assets/e3-alerta-recibida.png" width="210"/></a><br><sub>Detalle de la alerta: tipo, hora y última ubicación.</sub></td>
+</tr>
+</table>
 
-**Capturas por agregar tras la prueba en dos teléfonos:** notificación de invitación, notificación de alerta en el teléfono del guardián, pantalla **Alerta de incidente** con la nueva alerta y documento `alerts/{alertId}` en Firestore. Las imágenes antiguas `alerta-enviada.png` y `alerta-recibida.png` corresponden a la simulación de la Entrega 2 y no prueban este flujo.
+La prueba de capturas verifica la recepción en el guardián. La alerta de prueba se creó directamente en Firestore, por lo que estas imágenes no documentan la detección automática del incidente ni la cuenta de 30 segundos en el teléfono del corredor. `RunViewModelTest` comprueba esas transiciones en las pruebas automáticas. La captura anterior de [Invitaciones recibidas](assets/e3-invitaciones.png) muestra la pantalla de la aplicación. Las imágenes `alerta-enviada.png` y `alerta-recibida.png` corresponden a la simulación de la Entrega 2.
 
 ## Servicios externos (REST)
 
