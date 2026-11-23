@@ -89,6 +89,37 @@ En la Entrega 3 cambian tres de los cinco módulos: la autenticación guarda un 
 
 Los repositorios en memoria se reemplazaron por dos interfaces con implementación en Firestore: `GuardianRepository` (`FirestoreGuardianRepository`) para las invitaciones entre cuentas y `GuardianTrackingRepository` (`FirestoreGuardianTrackingRepository`) para escuchar las sesiones y alertas en tiempo real. `ContactsRepository` lee los contactos del teléfono y `Guardian` incluye el `uid` de la cuenta del guardián. `MonitoredSession` trae la ruta completa, la última posición y la hora de la última actualización, con la que `statusAt()` decide si la sesión está interrumpida.
 
+##### Complemento: alerta y notificaciones de la Entrega 3
+
+```mermaid
+classDiagram
+    class RunViewModel {
+        +simulateIncident(type)
+        +cancelAlert()
+        +retryAlert()
+    }
+    class RunTrackingRepository {
+        +createAlert(alertId, sessionId, guardianUids, type, location)
+    }
+    class FirestoreRunTrackingRepository
+    class CloudFirestore
+    class SafeMotionApplication
+    class FirestoreNotificationObserver {
+        +start()
+    }
+    class NewDocumentTracker {
+        +newIds(documents)
+    }
+    RunViewModel --> RunTrackingRepository : crea alerta al confirmar
+    RunTrackingRepository <|.. FirestoreRunTrackingRepository
+    FirestoreRunTrackingRepository --> CloudFirestore : escribe alerts
+    FirestoreNotificationObserver --> CloudFirestore : escucha alerts e invitations
+    FirestoreNotificationObserver --> NewDocumentTracker : evita duplicados
+    SafeMotionApplication --> FirestoreNotificationObserver : inicia escuchas
+```
+
+`RunViewModel` conserva un identificador de alerta durante los reintentos. `FirestoreRunTrackingRepository` crea `alerts/{alertId}`. En el teléfono del guardián, `FirestoreNotificationObserver` escucha nuevas alertas e invitaciones y publica una notificación local si tiene permiso. El [esquema de `alerts` y el flujo entre teléfonos](Implementacion-multiusuario#notificaciones) están en la página de implementación.
+
 #### De la Entrega 2 a la Entrega 3
 
 | Entrega 1 (dominio) | Entrega 3 (código) | Cambio respecto a la Entrega 2 |
@@ -97,7 +128,7 @@ Los repositorios en memoria se reemplazaron por dos interfaces con implementaci�
 | `Guardian`, `Invitacion` | `Guardian` con `uid`, `GuardianRepository`, `FirestoreGuardianRepository`, `ContactsRepository` | De datos de prueba a invitaciones reales entre cuentas |
 | `Recorrido` | `RunSession` + documento `sessions/{id}` con `RunTrackingRepository` | Tiempo y distancia reales, publicados en tiempo real |
 | `Ubicacion` | `MapPoint`, `PositionTracker`, puntos en `sessions/{id}/points` | Seguimiento continuo con `requestLocationUpdates` |
-| `Alerta` | `ReceivedAlert` leída de `alerts` con `GuardianTrackingRepository` | De datos de prueba a lectura en tiempo real |
+| `Alerta` | `RunTrackingRepository.createAlert()` escribe `alerts/{id}`; `ReceivedAlert` se lee con `GuardianTrackingRepository` | Escritura y lectura compartidas en tiempo real |
 
 El modelo de la Entrega 1 representa las entidades principales del problema y sus relaciones, independientemente de la tecnología utilizada para implementar la aplicación.
 

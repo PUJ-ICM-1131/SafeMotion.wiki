@@ -11,7 +11,7 @@ La implementación de la Entrega 2 (autenticación, cámara, galería, sensores,
 | Base de datos dinámica y múltiples usuarios | Cloud Firestore: perfiles, invitaciones entre cuentas, sesiones y alertas, con reglas de seguridad | Juan Diego Ariza | Completo |
 | Seguimiento en tiempo real (corredor) | Sesión en `sessions/{id}`, posición con `requestLocationUpdates`, distancia real y trazado en `points` | Diego Alejandro Mendoza | Completo |
 | Seguimiento en tiempo real (guardián) | Monitoreo en vivo de la sesión sobre el mapa de OpenStreetMap y alerta recibida desde `alerts` | Juan Diego Ariza | Completo |
-| Notificaciones | Documento en `alerts`, canal de notificaciones y permiso `POST_NOTIFICATIONS` | Sebastián Peralta | `[completar]` |
+| Notificaciones | Alerta real en `alerts`, canales para alertas e invitaciones y permiso `POST_NOTIFICATIONS` | Sebastián Peralta | Completo |
 | Servicios externos (REST) | OSRM para rutas entre dos puntos | Samuel Giraldo | Completo |
 | Acceso a hardware | Cámara, galería, almacenamiento interno, contactos, acelerómetro, giroscopio y GPS | Todo el equipo | Completo |
 
@@ -143,8 +143,8 @@ Al confirmar **Finalizar recorrido** se detienen el GPS y el reloj, la sesión p
 | --- | --- |
 | `PositionTracker` | Interfaz con `positions(): Flow<MapPoint>` y `distanceMeters()`. El ViewModel depende de ella y no del GPS |
 | `LocationRepository` | Implementa `PositionTracker` con `FusedLocationProviderClient` |
-| `RunTrackingRepository` | Interfaz con `startSession()`, `publishPosition()` y `finishSession()` |
-| `FirestoreRunTrackingRepository` | Escribe la sesión y el trazado en Firestore con el esquema de arriba |
+| `RunTrackingRepository` | Interfaz con `startSession()`, `publishPosition()`, `finishSession()` y `createAlert()` |
+| `FirestoreRunTrackingRepository` | Escribe la sesión, el trazado y las alertas en Firestore |
 | `RunViewModel` | Coordina guardianes, sesión, GPS, reloj, sensores y alertas. Expone `sessionId` y `currentLocation` en `RunUiState` |
 
 Las pruebas de `RunViewModelTest` usan versiones falsas del GPS y de Firestore. Comprueban que solo se puedan elegir guardianes aceptados, que se cree una sola sesión, que el recorrido no inicie si Firestore falla, que los saltos pequeños no sumen distancia y que el GPS se apague al terminar.
@@ -200,7 +200,78 @@ El guardián no tiene que recargar nada: la pantalla **Sesión que acompaño** e
 
 ## Notificaciones
 
-`[Pendiente: Sebastián Peralta]`
+Al cumplirse los 30 segundos de la alerta sin cancelación, `RunViewModel` llama a `FirestoreRunTrackingRepository.createAlert()`. Este escribe `alerts/{alertId}` con los datos que ya lee la pantalla del guardián. El identificador se genera al detectar el incidente y se conserva al reintentar, para evitar duplicar el documento. La pantalla solo confirma el envío cuando Firestore termina la escritura; si esta falla, muestra **Reintentar envío**.
+
+### Esquema de la alerta
+
+`alerts/{alertId}`
+
+| Campo | Tipo | Origen y uso |
+| --- | --- | --- |
+| `sessionId` | String | Sesión activa del corredor; permite abrir su recorrido |
+| `runnerUid` | String | Cuenta que crea la alerta; la exigen las reglas de Firestore |
+| `runnerName`, `runnerPhone` | String | Perfil guardado en la sesión; se muestran al guardián |
+| `guardianUids` | Array de String | Guardianes elegidos para esa sesión; determina quién puede leer la alerta |
+| `type` | String | `FALL` o `INACTIVITY` |
+| `location` | GeoPoint, opcional | Último GPS disponible; si no hay posición, la alerta se guarda sin este campo |
+| `createdAt` | Timestamp | Hora asignada por Firestore al crear el documento |
+
+La invitación se guarda en `invitations/{id}` con `toUid`, `fromName`, `status: PENDING` y `createdAt`. El teléfono del destinatario escucha las invitaciones pendientes dirigidas a su uid. El esquema completo de esta colección está en [Base de datos y múltiples usuarios](#base-de-datos-y-múltiples-usuarios).
+
+### Flujo entre los dos teléfonos
+
+| Paso | Corredor | Firestore | Guardián |
+| --- | --- | --- | --- |
+| 1 | Detecta caída o inactividad; puede cancelar durante 30 s | — | — |
+| 2 | Confirma y crea `alerts/{alertId}` | Guarda los datos de la sesión y la ubicación | La consulta `whereArrayContains("guardianUids", uid)` recibe el documento |
+| 3 | Ve la confirmación o puede reintentar | — | Si la app sigue activa y tiene permiso, muestra una notificación. Al tocarla se abre la app y puede consultar **Alerta de incidente** |
+
+```mermaid
+sequenceDiagram
+    participant C as Corredor
+    participant F as Firestore
+    participant G as Guardián
+    C->>C: 30 s sin cancelar
+    C->>F: Crear alerts/{alertId}
+    F-->>C: Escritura confirmada
+    F-->>G: Nuevo documento en alerts
+    G->>G: Notificación del sistema
+    G->>G: Consultar alerta y ubicación
+```
+
+```mermaid
+flowchart LR
+    A[Invitación PENDING en Firestore] --> B[Escucha del guardián]
+    C[Alerta confirmada en alerts] --> B
+    B --> D{Permiso de notificaciones}
+    D -- Concedido --> E[Canal Invitaciones o Alertas]
+    D -- Denegado --> F[Consulta desde Inicio]
+    E --> G[Notificación local]
+    G --> F
+```
+
+`SafeMotionApplication` mantiene dos escuchas de Firestore mientras el proceso de la app está activo: alertas dirigidas al uid autenticado e invitaciones con estado `PENDING` dirigidas al mismo uid. `NewDocumentTracker` compara `createdAt` con el inicio de la escucha: así puede avisar por un documento nuevo aunque llegue en la primera respuesta, sin avisar por documentos históricos. Recuerda los documentos ya vistos para evitar repetir el aviso por una actualización; una invitación rechazada y enviada de nuevo cambia su `createdAt` y puede volver a notificar. Si una escucha falla, se registra el error y se vuelve a conectar.
+
+En Android 8 o superior se crean los canales **Alertas de guardianes** (alta importancia) e **Invitaciones** (importancia normal). En Android 13 o superior `MainActivity` solicita `POST_NOTIFICATIONS` después del inicio de sesión. Al tocar una notificación se abre Safe Motion; las alertas y las invitaciones también quedan consultables desde Inicio si se deniega ese permiso.
+
+**Alcance:** estas son notificaciones locales generadas por las escuchas de Firestore mientras el proceso de la aplicación sigue vivo, incluso si la actividad está en segundo plano. Si Android cierra el proceso, la alerta permanece en Firestore y aparece en la app al abrirla, pero no llega una notificación del sistema hasta que la app vuelva a estar activa. Para avisos con la app completamente cerrada haría falta un servicio de envío remoto, como FCM con un backend.
+
+### Comprobación con dos teléfonos
+
+1. Iniciar sesión con cuentas diferentes en A (corredor) y B (guardián). En B, conceder el permiso de notificaciones y mantener Safe Motion abierta o minimizada.
+2. Desde A, invitar a B. Comprobar en B la notificación **Nueva invitación** y la invitación en **Invitaciones recibidas**; aceptarla.
+3. Desde A, iniciar un recorrido con B, simular una caída y dejar que la cuenta llegue a cero. Comprobar el documento `alerts/{alertId}` en Firestore y la notificación **Alerta de…** en B. En **Alerta de incidente**, comprobar tipo, hora y última ubicación.
+4. Repetir con otro incidente y cancelarlo antes de cero. No debe aparecer un nuevo documento ni una notificación.
+
+Las pruebas automáticas `RunViewModelTest` cubren confirmación, cancelación y reintento; `NewDocumentTrackerTest` cubre detección de documentos nuevos y reinvitaciones.
+
+### Evidencia visual
+
+La captura siguiente muestra una invitación real recibida por otra cuenta en la Entrega 3. Muestra la pantalla de la aplicación, no una notificación del sistema.
+
+[![Invitación recibida por el guardián](assets/e3-invitaciones.png)](assets/e3-invitaciones.png)
+
+**Capturas por agregar tras la prueba en dos teléfonos:** notificación de invitación, notificación de alerta en el teléfono del guardián, pantalla **Alerta de incidente** con la nueva alerta y documento `alerts/{alertId}` en Firestore. Las imágenes antiguas `alerta-enviada.png` y `alerta-recibida.png` corresponden a la simulación de la Entrega 2 y no prueban este flujo.
 
 ## Servicios externos (REST)
 
@@ -224,7 +295,7 @@ Las pruebas `KtorOsrmRouteServiceTest` y `OsrmRouteRepositoryTest` usan un clien
 
 ## Acceso a hardware
 
-Todos los permisos peligrosos se piden en tiempo de ejecución con Accompanist, justo antes de usar cada función. Si el usuario los niega, la app muestra un aviso y sigue funcionando sin esa parte.
+Los permisos peligrosos se piden en tiempo de ejecución cuando se necesitan: ubicación, cámara y contactos con Accompanist; notificaciones con `ActivityResultContracts.RequestPermission` después de iniciar sesión. Si se niega un permiso, la app sigue funcionando sin esa función.
 
 | Hardware | API | Permiso | Dónde se usa | Entrega |
 | --- | --- | --- | --- | --- |
@@ -232,6 +303,7 @@ Todos los permisos peligrosos se piden en tiempo de ejecución con Accompanist, 
 | Galería | `ActivityResultContracts.PickVisualMedia` (selector de fotos de Android) | No necesita | Elegir una foto existente para el reporte | 2 |
 | Almacenamiento interno | `EvidencePhotoStorage` guarda las fotos en `filesDir/evidence` | No necesita | Las fotos del reporte quedan en la app aunque se borren de la galería | 2 |
 | Contactos | `ContactsRepository` lee `ContactsContract` con el `ContentResolver` | `READ_CONTACTS` | Elegir a quién invitar como guardián | 3 |
+| Notificaciones | `NotificationManager` y dos canales | `POST_NOTIFICATIONS` en Android 13 o superior | Avisar al guardián de alertas e invitaciones mientras el proceso está activo | 3 |
 | Acelerómetro | `SensorManager`, `Sensor.TYPE_ACCELEROMETER` | No necesita | Detectar el impacto de una caída | 2 |
 | Giroscopio | `SensorManager`, `Sensor.TYPE_GYROSCOPE` | No necesita | Detectar el giro brusco de una caída | 2 |
 | GPS | `FusedLocationProviderClient` (`getCurrentLocation` y `requestLocationUpdates`) | `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` | Mapa de riesgos, ubicación del reporte, origen de las rutas y seguimiento en tiempo real | 2 y 3 |

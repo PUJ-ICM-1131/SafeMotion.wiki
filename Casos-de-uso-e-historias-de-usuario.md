@@ -31,7 +31,7 @@ El diagrama mantiene la notación de la Entrega 1 y muestra lo que hace la aplic
 
 [![Diagrama de casos de uso de la Entrega 3](assets/e3-casos-de-uso.png)](assets/e3-casos-de-uso.png)
 
-Con Cloud Firestore, el corredor y el guardián usan cada uno su cuenta y su teléfono, así que los casos que en la Entrega 2 tenían datos de prueba ahora son reales. Se agregó **CU-19 Publicar ubicación en tiempo real**, que forma parte de iniciar un recorrido, y dos sistemas externos: **Contactos del teléfono** y **Cloud Firestore**. Para que no se crucen las relaciones, CU-07 y CU-10 cambiaron de lugar en el dibujo.
+Con Cloud Firestore, el corredor y el guardián usan cada uno su cuenta y su teléfono, así que los casos que en la Entrega 2 tenían datos de prueba ahora son reales. Se agregó **CU-19 Publicar ubicación en tiempo real**, que forma parte de iniciar un recorrido, y dos sistemas externos: **Contactos del teléfono** y **Cloud Firestore**. **CU-11 Enviar alerta a guardianes** tiene borde continuo porque registra la alerta en `alerts` y el guardián la recibe en tiempo real. Para que no se crucen las relaciones, CU-07 y CU-10 cambiaron de lugar en el dibujo.
 
 | Caso de uso | Implementación en la Entrega 3 | Estado |
 | --- | --- | --- |
@@ -41,7 +41,7 @@ Con Cloud Firestore, el corredor y el guardián usan cada uno su cuenta y su tel
 | CU-19 Publicar ubicación en tiempo real | `requestLocationUpdates` cada 5 s; actualiza `lastLocation`, distancia y tiempo y agrega el trazado en `points`. | Real |
 | CU-17 Ver ubicación en tiempo real | El guardián escucha la sesión y su trazado en el mapa; si no llegan posiciones en 2 minutos, la ve como interrumpida. | Real |
 | CU-18 Recibir alerta | El guardián escucha la colección `alerts` y ve el tipo, la hora y la ubicación del incidente. | Real |
-| CU-11 Enviar alerta a guardianes | Crear la alerta en `alerts` y la notificación al guardián. | `[pendiente: notificaciones]` |
+| CU-11 Enviar alerta a guardianes | Al terminar la cuenta regresiva crea la alerta en `alerts`; el guardián recibe la actualización en tiempo real y una notificación local si la app sigue activa y tiene permiso. | Real |
 
 ## Actores
 
