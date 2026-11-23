@@ -29,7 +29,7 @@ cases = {
     "cu09": ("CU-09 Detectar caída/|inactividad", BX, 360, False),
     "cu15": ("CU-15 Adjuntar evidencia|(cámara o galería)", BX, 530, False),
     "cu14": ("CU-14 Obtener ubicación|actual (GPS)", BX, 620, False),
-    "cu11": ("CU-11 Enviar alerta|a guardianes", CX, 415, True),
+    "cu11": ("CU-11 Enviar alerta|a guardianes", CX, 415, False),
     "cu19": ("CU-19 Publicar ubicación|en tiempo real", BX, 450, False),
 }
 
@@ -56,7 +56,7 @@ associations = [
     ("cu08", "osm"), ("cu12", "osm"),
     ("cu01", "firebase"), ("cu02", "firebase"), ("cu03", "firebase"), ("cu04", "firebase"),
     ("cu05", "contactos"),
-    ("cu06", "firestore"), ("cu17", "firestore"), ("cu18", "firestore"), ("cu19", "firestore"), ("cu19", "gps"),
+    ("cu06", "firestore"), ("cu17", "firestore"), ("cu18", "firestore"), ("cu19", "firestore"), ("cu19", "gps"), ("cu11", "firestore"),
 ]
 
 dependencies = [
